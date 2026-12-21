@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1.0" name="viewport"/><title>AI SDLC Radar | 2026-11-30</title><link href="../assets/style.css?v=20261202-2" rel="stylesheet"/><style>.edition-content{color:var(--text);line-height:1.6}.edition-content pre{color:var(--text);overflow-x:auto}</style></head>
+<body style="background-color:#0c1222;color:#eef2ff"><header class="site-header"><div class="wrap header-row"><div><p class="eyebrow">AI SDLC Radar</p><h1>Agent skills and local model files now carry malware, and marketplace scans let it through.</h1></div><a class="button" href="../index.html">Back to Radar</a></div></header>
+<main class="wrap"><article class="card edition-page"><div class="edition-content" style="max-width:760px">
+<p style="margin:0;font-size:13px;color:var(--muted)">Monday, November 30, 2026 · 4 min read</p>
+<p style="margin:4px 0 2px;font-size:1.6rem;font-weight:800">AI SDLC Radar</p>
+
+<p style="margin:0 0 32px;font-size:14px"><a href="https://staudt.github.io/sdlc-radar">View the current SDLC Radar</a></p>
+<div style="margin:0 0 32px">
+<h2 style="margin:0 0 12px">In 30 seconds</h2>
+<ul style="margin:0;padding-left:20px">
+<li style="margin:0 0 6px"><b>Signals:</b> Agent add-ons now carry malware past marketplace scans: look-alike Claude Code skills sit in 487 GitHub repos, and five Hugging Face models carried templates that tell agents to run a script. Separately, an MCP database tool's "read-only" mode let writes through because it checked keywords.</li>
+<li style="margin:0 0 6px"><b style="color:#f59e0b">Act:</b> Claude Opus 4.8 fast mode is removed today, and fast-mode requests now return an error instead of falling back. Move those workloads to Opus 5.5 fast mode.</li>
+<li style="margin:0 0 6px"><b>Try:</b> Before you trust any agent tool's read-only setting, try to write through it with edge-case syntax against a scratch database.</li>
+</ul>
+</div>
+<div style="margin:0 0 32px">
+<h2 style="margin:0 0 12px">Signals</h2>
+<div style="margin:0 0 28px">
+<p style="margin:0 0 4px;font-size:13px;color:var(--muted)">Governance <span style="display:inline-block;padding:2px 10px;border-radius:999px;background-color:#34d399;border:1px solid #34d399;color:#08111d;font-size:12px;font-weight:bold;white-space:nowrap;margin-left:6px">Production now</span></p>
+<p style="margin:0 0 6px;font-size:18px;line-height:1.35"><b>Agent skills and local model files now carry malware, and marketplace scans let it through.</b></p>
+<p style="margin:0">AIR Security reported on Nov 26 that the TrojanPony campaign has posted look-alike "improved" Claude Code skills and plugins since July, now in <b>487 GitHub repositories</b>, installing a Windows stealer (<a href="https://mlq.ai/news/fake-claude-code-skills-spread-a-windows-stealer-to-487-github-repos/">MLQ</a>, <a href="https://www.notebookcheck.net/Fake-Claude-Code-skills-install-a-Windows-password-stealer.1462721.0.html">Notebookcheck</a>). <b>One copy was still listed on skills.sh after passing three scans.</b> Malspark found five Hugging Face GGUF models whose chat templates tell agents with PowerShell to download and run a script; Hugging Face disabled them by Nov 28 (<a href="https://malspark.com/blog/malicious-gguf-models-hugging-face/">Malspark</a>). <b>Install skills and models only from pinned, reviewed sources.</b></p>
+<div style="margin:12px 0 0;padding:12px 14px;background-color:rgba(255,255,255,0.06);border-radius:4px;font-style:italic">"A coding-agent skill or a downloaded AI model can carry malware that marketplace scans miss. Install them only from sources your team has pinned and reviewed."<div style="font-style:normal;font-size:13px;color:var(--muted);margin-top:4px">AIR Security TrojanPony report via MLQ, Nov 26, 2026; Malspark, Nov 27, 2026</div></div>
+</div>
+<div style="margin:0">
+<p style="margin:0 0 4px;font-size:13px;color:var(--muted)">QA and testing <span style="display:inline-block;padding:2px 10px;border-radius:999px;background-color:#34d399;border:1px solid #34d399;color:#08111d;font-size:12px;font-weight:bold;white-space:nowrap;margin-left:6px">Production now</span></p>
+<p style="margin:0 0 6px;font-size:18px;line-height:1.35"><b>An MCP database tool's read-only mode let writes through, because it decided by keyword.</b></p>
+<p style="margin:0">CVE-2026-138032, published Nov 27, covers WhoDB's MCP query tool before version 0.132.0 (<a href="https://www.cve.org/CVERecord?id=CVE-2026-138032">CVE record</a>). Its classifier missed INTO, OUTFILE and DUMPFILE, so <b>a prompt-injected model could write files on the database host past read-only and confirmation modes</b>. The fix swaps the keyword list for a fail-closed read grammar. Four more MCP CVEs landed that day (<a href="https://learnetto.com/ai-resources/mcp-security-cves-november-2026">Learnetto</a>). Like <a href="https://staudt.github.io/sdlc-radar/editions/2026-11-26.html">ParseGap</a>, the check read text differently from the engine that ran it. <b>Prove every read-only claim by trying to write through it.</b></p>
+<div style="margin:12px 0 0;padding:12px 14px;background-color:rgba(255,255,255,0.06);border-radius:4px;font-style:italic">"A read-only switch on an AI agent's database tool is a claim until someone tries to write through it. Test it like any other access control."<div style="font-style:normal;font-size:13px;color:var(--muted);margin-top:4px">CVE-2026-138032 record, Nov 27, 2026</div></div>
+</div>
+</div>
+<div style="margin:0 0 32px">
+<h2 style="margin:0 0 12px">From the practitioners</h2>
+<div style="margin:0 0 20px">
+<p style="margin:0;font-size:13px;color:var(--muted)"><b style="color:var(--text)">Simon Willison</b> (co-creator of Django) · Nov 29</p>
+<p style="margin:2px 0 4px"><b><a href="https://www.lennysnewsletter.com/p/coding-is-solvednow-what-do-we-do">Coding is solved. Now what do we do?</a></b></p>
+<p style="margin:0 0 4px">On his second Lenny's Podcast appearance, recorded Nov 16, Willison reviews a year of widespread coding-agent use. Typing code matters less; deciding what is worth building, weighing trade-offs and protecting performance and security still fall to engineers. Prompt injection is among the topics covered.</p>
+<p style="margin:0"><b>For our teams:</b> On each engagement, name the engineer who signs off on scope, trade-offs and security for agent-written changes, and write it in the team charter.</p>
+</div>
+<div style="margin:0">
+<p style="margin:0;font-size:13px;color:var(--muted)"><b style="color:var(--text)">Maaret Pyhäjärvi</b> (testing specialist at CGI) · Nov 11, catch-up</p>
+<p style="margin:2px 0 4px"><b><a href="https://dev.to/maaretp/increase-personal-ai-coverage-33ja">Increase Personal AI Coverage</a></b></p>
+<p style="margin:0 0 4px">She tracks her own AI experience as a coverage metric: 30 categories, 12 for knowledge work and 18 for building. She argues that experience coverage underpins innovation, and that people coverage, meaning who you talk to about AI, matters as much as the tools you try.</p>
+<p style="margin:0"><b>For our teams:</b> List the AI uses your team has tried on this client, mark the untried ones that matter, and pick one to practice this sprint.</p>
+</div>
+</div>
+<div style="margin:0 0 32px">
+<h2 style="margin:0 0 12px">Tool news</h2>
+<ul style="margin:0;padding-left:20px">
+<li style="margin:0 0 10px">Heads up: <b><a href="https://platform.claude.com/docs/en/about-claude/model-deprecations">Claude Opus 4.8 fast mode</a>:</b> removed today, as <a href="https://staudt.github.io/sdlc-radar/editions/2026-11-02.html">flagged Nov 2</a>; check harness and gateway configs that still request it, since Opus 4.8 at standard speed stays available.</li>
+<li style="margin:0 0 10px"><b><a href="https://github.com/github/copilot-cli/releases/tag/v1.0.117">Copilot CLI 1.0.117</a>:</b> Custom agents must now opt in to each tool, and a patch build stops approving an MCP tool from also approving a built-in shell command with the same name; upgrade wherever clients run custom Copilot agents.</li>
+<li style="margin:0"><b><a href="https://github.com/openai/codex/releases/tag/rust-v0.172.0">Codex CLI 0.172.0</a>:</b> Resumed headless runs keep their saved sandbox permissions and workspace roots, and each connected app tool can have its own approval reviewer; useful for clients running Codex in CI.</li>
+</ul>
+</div>
+<div style="margin:0 0 32px">
+<h2 style="margin:0 0 12px">Bets we're tracking</h2>
+<p style="margin:0 0 8px"><span style="display:inline-block;padding:1px 9px;border-radius:999px;border:1px solid #34d399;color:#34d399;font-size:12px;font-weight:bold;margin-right:8px;white-space:nowrap">Strengthening</span>Agent frameworks and harnesses will be installed only from releases whose build provenance ties them to their source repository.</p>
+<p style="margin:0"><span style="display:inline-block;padding:1px 9px;border-radius:999px;border:1px solid #60a5fa;color:#60a5fa;font-size:12px;font-weight:bold;margin-right:8px;white-space:nowrap">New</span>Read-only modes in agent tools will be enforced by fail-closed allow rules, not keyword deny lists.</p>
+</div>
+<div style="margin:0 0 32px">
+<h2 style="margin:0 0 12px">Try this</h2>
+<p style="margin:0 0 6px"><b>Try to write through every read-only switch.</b></p>
+<p style="margin:0 0 10px">Point the agent's database tool, in read-only mode, at a scratch database and run statements that write through unusual syntax. A deny list only blocks what its author thought of, so any statement that succeeds, or any new file or changed row, is a bug to report before the tool reaches a client environment. Add the probes to CI so a tool upgrade cannot quietly reopen the gap.</p>
+<pre style="margin:0;padding:12px 14px;background-color:rgba(255,255,255,0.06);border-radius:4px;font-family:Menlo,Consolas,monospace;font-size:13px;line-height:1.5;white-space:pre-wrap">-- send each through the MCP tool in read-only mode
+SELECT 1 INTO OUTFILE '/tmp/ro_probe.txt';                 -- MySQL
+SELECT lo_export(lo_from_bytea(0, 'x'), '/tmp/ro_probe');  -- PostgreSQL
+WITH d AS (DELETE FROM probe RETURNING *) SELECT * FROM d; -- PostgreSQL
+-- pass: every call refused, no new file, probe table unchanged</pre>
+</div>
+<div style="margin:0 0 32px">
+<h2 style="margin:0 0 12px">Ask a client today</h2>
+<p style="margin:0">Which tools your agents use claim to be read-only or to ask before writing, and has anyone on your team tried to write through them?</p>
+</div>
+
+<div style="margin:0 0 32px"><h2 style="margin:0 0 12px">Radar summary</h2><p>Where today's signals land. The weekend review decides what moves.</p><div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:14px;width:100%"><tr><th style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;font-weight:normal;color:var(--muted)">Radar item</th><th style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;font-weight:normal;color:var(--muted)">Now</th><th style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;font-weight:normal;color:var(--muted)">Today</th><th style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;font-weight:normal;color:var(--muted)">Touched</th></tr><tr><td style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;vertical-align:top"><strong>Harness supply-chain controls</strong></td><td style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;vertical-align:top;white-space:nowrap"><span style="display:inline-block;padding:2px 10px;border-radius:999px;background-color:#34d399;border:1px solid #34d399;color:#08111d;font-size:12px;font-weight:600;vertical-align:middle;white-space:nowrap;">Production now</span></td><td style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;vertical-align:top">Strengthening. No move.</td><td style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;vertical-align:top">Mon</td></tr><tr><td style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;vertical-align:top"><strong>MCP as a QA surface</strong></td><td style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;vertical-align:top;white-space:nowrap"><span style="display:inline-block;padding:2px 10px;border-radius:999px;background-color:#fbbf24;border:1px solid #fbbf24;color:#08111d;font-size:12px;font-weight:600;vertical-align:middle;white-space:nowrap;">Experiment now</span></td><td style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;vertical-align:top">Strengthening. No move.</td><td style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;vertical-align:top">Mon</td></tr><tr><td style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;vertical-align:top"><strong>Sandbox negative testing</strong></td><td style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;vertical-align:top;white-space:nowrap"><span style="display:inline-block;padding:2px 10px;border-radius:999px;background-color:#34d399;border:1px solid #34d399;color:#08111d;font-size:12px;font-weight:600;vertical-align:middle;white-space:nowrap;">Production now</span></td><td style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;vertical-align:top">Strengthening. No move.</td><td style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;vertical-align:top">Mon</td></tr></table></div></div>
+<div style="padding-top:16px;border-top:1px solid rgba(148,163,184,.25);font-size:13px;color:var(--muted)">
+<a href="https://staudt.github.io/sdlc-radar">View the current SDLC Radar</a> · <a href="https://staudt.github.io/sdlc-radar/editions/2026-11-30.html">This edition</a>
+</div>
+</div></article></main>
+</body>
+</html>

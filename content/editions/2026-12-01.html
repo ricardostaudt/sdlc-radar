@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1.0" name="viewport"/><title>AI SDLC Radar | 2026-12-01</title><link href="../assets/style.css?v=20261202-2" rel="stylesheet"/><style>.edition-content{color:var(--text);line-height:1.6}.edition-content pre{color:var(--text);overflow-x:auto}.edition-content code{font-family:Menlo,Consolas,monospace;font-size:.9em}</style></head>
+<body style="background-color:#0c1222;color:#eef2ff"><header class="site-header"><div class="wrap header-row"><div><p class="eyebrow">AI SDLC Radar</p><h1>AWS previewed a bug finder that pairs agents with automated reasoning to catch concurrency bugs that coding agents miss.</h1></div><a class="button" href="../index.html">Back to Radar</a></div></header>
+<main class="wrap"><article class="card edition-page"><div class="edition-content" style="max-width:760px">
+<p style="margin:0;font-size:13px;color:var(--muted)">Tuesday, December 1, 2026 · 4 min read</p>
+<p style="margin:4px 0 2px;font-size:1.6rem;font-weight:800">AI SDLC Radar</p>
+
+<p style="margin:0 0 32px;font-size:14px"><a href="https://staudt.github.io/sdlc-radar">View the current SDLC Radar</a></p>
+<div style="margin:0 0 32px">
+<h2 style="margin:0 0 12px;font-size:20px">In 30 seconds</h2>
+<ul style="margin:0;padding-left:20px">
+<li style="margin:0 0 6px"><b>Signals:</b> AWS previewed a bug finder whose every report comes with a test that reproduces the bug. Also, AWS's shared Kiro crews turn one developer's correction into a skill for the whole team's agents.</li>
+<li style="margin:0 0 6px"><b style="color:#f59e0b">Act:</b> GitHub Actions blocks <code>pull_request_target</code> by default in public repositories from tomorrow, Dec 2. Workflows that need it must be allowed by an event policy.</li>
+<li style="margin:0 0 0px"><b>Try:</b> Ask your coding agent for a failing test with every bug it reports, and park findings without one as unconfirmed.</li>
+</ul>
+</div>
+<div style="margin:0 0 32px">
+<h2 style="margin:0 0 12px;font-size:20px">Signals</h2>
+<div style="margin:0 0 28px">
+<p style="margin:0 0 4px;font-size:14px;color:var(--text)"><b>Independent agent quality gates</b> <span style="display:inline-block;padding:2px 10px;border-radius:999px;background-color:#34d399;border:1px solid #34d399;color:#08111d;font-size:12px;font-weight:bold;white-space:nowrap;margin-left:6px">Production now</span> <b style="color:#34d399;margin-left:6px">Strengthening</b></p>
+<p style="margin:0 0 8px;font-size:18px;line-height:1.35"><b>AWS previewed a bug finder that pairs agents with automated reasoning to catch concurrency bugs that coding agents miss.</b></p>
+<ul style="margin:0;padding-left:20px">
+<li style="margin:0 0 6px">Project C2, previewed at re:Invent on Nov 30, has agents infer what code should do, then checks it with automated reasoning across millions of event orderings. It targets concurrency bugs first and is in gated preview (<a href="https://thenewstack.io/aws-c2-automated-reasoning/">The New Stack</a>, <a href="https://mlq.ai/news/aws-says-its-project-c2-found-800-bugs-in-22-open-source-projects/">MLQ</a>).</li>
+<li style="margin:0 0 6px">AWS says it found more than 800 bugs in 22 open source projects, a vendor-reported count. Its authors write that <b>even with frontier models, agents cannot diagnose these subtle bugs</b> (<a href="https://www.aboutamazon.com/news/aws/aws-project-c2-finds-bugs-ai-models-miss">Amazon</a>).</li>
+<li style="margin:0 0 0px">Every finding ships with a test that reproduces it (<a href="https://aws.amazon.com/ai/agentic-ai/c2/">AWS</a>). <b>Treat any AI bug report without a reproducing test as unconfirmed.</b></li>
+</ul>
+<p style="margin:8px 0 0;font-size:13px;color:var(--muted)">Also touches: Spec to test enrichment</p>
+<div style="margin:12px 0 0;padding:12px 14px;background-color:rgba(255,255,255,0.06);border-radius:4px;font-style:italic">"An AI tool that reports a bug should hand you a failing test that reproduces it. Until then, it is a lead, not a defect."<div style="font-style:normal;font-size:13px;color:var(--muted);margin-top:4px">AWS Project C2 announcement, Nov 30, 2026</div></div>
+</div>
+<div style="margin:0 0 0px">
+<p style="margin:0 0 4px;font-size:14px;color:var(--text)"><b>Harness supply-chain controls</b> <span style="display:inline-block;padding:2px 10px;border-radius:999px;background-color:#34d399;border:1px solid #34d399;color:#08111d;font-size:12px;font-weight:bold;white-space:nowrap;margin-left:6px">Production now</span> <b style="color:#34d399;margin-left:6px">Strengthening</b></p>
+<p style="margin:0 0 8px;font-size:18px;line-height:1.35"><b>AWS's shared Kiro crews turn one developer's correction into a skill that every teammate's agents follow.</b></p>
+<ul style="margin:0;padding-left:20px">
+<li style="margin:0 0 6px">Shared Kiro Crew, launched Nov 30, gives a team one agent workspace with shared memory and skills, under its own machine identity, budget and access (<a href="https://kiro.dev/blog/crew-for-teams/">Kiro</a>, <a href="https://thenewstack.io/aws-kiro-crew-shared-teams/">The New Stack</a>).</li>
+<li style="margin:0 0 6px">One person's correction can become a skill file applied in everyone's sessions, created automatically or after approval. People still approve and merge crew pull requests.</li>
+<li style="margin:0 0 0px">A pull request in Kiro's public repository fixes shared memory that applied <b>one person's name, email and role to whoever was typing</b>, with no live two-person test run (<a href="https://github.com/kirodotdev/KiroCrew/pull/44274">GitHub</a>). <b>Turn on approval for agent-written skills and review them like code.</b></li>
+</ul>
+<p style="margin:8px 0 0;font-size:13px;color:var(--muted)">Also touches: Agent reach controls</p>
+<div style="margin:12px 0 0;padding:12px 14px;background-color:rgba(255,255,255,0.06);border-radius:4px;font-style:italic">"When one person's correction becomes every agent's instruction, it changes how the whole team works. It needs a reviewer, like code."<div style="font-style:normal;font-size:13px;color:var(--muted);margin-top:4px">Kiro Shared Crew launch, Nov 30, 2026</div></div>
+</div>
+</div>
+<div style="margin:0 0 32px">
+<h2 style="margin:0 0 12px;font-size:20px">From the practitioners</h2>
+<div style="margin:0 0 20px">
+<p style="margin:0;font-size:13px;color:var(--muted)"><b style="color:var(--text)">Martin Fowler</b> (chief scientist at Thoughtworks) · Nov 20, catch-up</p>
+<p style="margin:2px 0 4px"><b><a href="https://martinfowler.com/fragments/2026-11-20.html">Fragments: November 20</a></b></p>
+<p style="margin:0">He points to a pre-registered study of 465 agent-written pull requests: unhealthy code cost agents 22 to 35% more tokens to review, with no extra review comments (<a href="https://arxiv.org/abs/2610.21914">preprint</a>). The lead author later noted that file size may explain part of it. Code health is now an agent cost, not only a maintenance one.</p>
+</div>
+<div style="margin:0 0 20px">
+<p style="margin:0;font-size:13px;color:var(--muted)"><b style="color:var(--text)">Angie Jones</b> (vice president, Agentic AI Foundation) · Nov 21, catch-up</p>
+<p style="margin:2px 0 4px"><b><a href="https://thenewstack.io/junior-developers-ai-agents-block/">"It is a rollercoaster ride"</a></b></p>
+<p style="margin:0">She separates working with an agent from building one others can depend on. At Block, ten new hires with agents solved customer problems in an unfamiliar codebase in a day and a half; Goose maintainers moved to issue-first contributions because review still costs human time. Pair people who get agents working fast with reviewers who judge what is worth shipping.</p>
+</div>
+<p style="margin:24px 0 6px"><b>Other trending topics</b></p>
+<ul style="margin:0;padding-left:20px">
+<li style="margin:0 0 6px"><b><a href="https://www.thoughtworks.com/radar/techniques/tests-as-data-over-tests-as-code">Tests as data over tests as code</a></b>: Thoughtworks' Radar (Assess, Nov 4) suggests test cases as YAML or JSON run by a small harness, so agents cannot quietly rewrite the contract.</li>
+<li style="margin:0 0 0px"><b><a href="https://www.androidauthority.com/google-antigravity-terms-changes-account-ban-3741555/">Antigravity terms rewrite</a></b>: after a ban backlash, Google lets other agents call its harness and limits penalties to Antigravity access.</li>
+</ul>
+</div>
+<div style="margin:0 0 32px">
+<h2 style="margin:0 0 12px;font-size:20px">Tool news</h2>
+<ul style="margin:0;padding-left:20px">
+<li style="margin:0 0 10px"><b><a href="https://code.claude.com/docs/en/changelog">Claude Code 2.1.333</a></b>: local <code>/code-review</code> now follows the root REVIEW.md on the default branch, and <code>claude plugin validate</code> lists the commands and servers a plugin names (Nov 30).</li>
+<li style="margin:0 0 10px"><b><a href="https://www.cypress.io/releases/16-4-0">Cypress 16.4.0</a></b> (catch-up, Nov 25): <code>cypress open --headless</code> lets an AI agent drive Cypress through <code>cypress tap</code> with no browser window; it also fixes 16.0 regressions in <code>cy.intercept()</code> and <code>cy.wait()</code>.</li>
+<li style="margin:0 0 0px"><b><a href="https://pricingsaas.com/companies/lambdatest.testmuai/diffs/2026W49">TestMu AI</a></b> (formerly LambdaTest): a new free 30-day trial includes two concurrent AI authoring agents, per a pricing tracker (Nov 30).</li>
+</ul>
+</div>
+<div style="margin:0 0 32px">
+<h2 style="margin:0 0 12px;font-size:20px">Bets we're tracking</h2>
+<p style="margin:0 0 8px"><span style="display:inline-block;padding:1px 9px;border-radius:999px;border:1px solid #60a5fa;color:#60a5fa;font-size:12px;font-weight:bold;margin-right:8px;white-space:nowrap">New</span>AI bug reports will be accepted only when each one comes with a test that reproduces it.</p>
+<p style="margin:0 0 8px"><span style="display:inline-block;padding:1px 9px;border-radius:999px;border:1px solid #34d399;color:#34d399;font-size:12px;font-weight:bold;margin-right:8px;white-space:nowrap">Strengthening</span>Agent control planes will move outside the agent's own process and network reach.</p>
+<p style="margin:0"><span style="display:inline-block;padding:1px 9px;border-radius:999px;border:1px solid #f59e0b;color:#f59e0b;font-size:12px;font-weight:bold;margin-right:8px;white-space:nowrap">Weakening</span>Routine pull requests will be approved by agents under a policy file in the repository, with named people required only for the paths that need them.</p>
+</div>
+<div style="margin:0 0 32px">
+<h2 style="margin:0 0 12px;font-size:20px">Try this</h2>
+<p style="margin:0 0 6px"><b>Make every agent bug report prove itself.</b></p>
+<p style="margin:0 0 10px">When an agent or AI reviewer reports a bug, have it write a failing test and show the failure. Findings it cannot reproduce go to an unconfirmed list, not the backlog, so false alarms stop eating fix time, and the test stays as a regression guard.</p>
+<pre style="margin:0;padding:12px 14px;background-color:rgba(255,255,255,0.06);border-radius:4px;font-family:Menlo,Consolas,monospace;font-size:13px;line-height:1.5;white-space:pre-wrap">For each bug you report:
+1. Write a failing test in our existing framework that reproduces it.
+2. Run it and paste the failing output.
+3. If you cannot make it fail, mark the finding "unconfirmed" and say why.
+Do not propose a fix until the test fails for the reason you stated.</pre>
+</div>
+<div style="margin:0 0 32px">
+<h2 style="margin:0 0 12px;font-size:20px">Ask a client today</h2>
+<p style="margin:0">When an AI tool or agent reports a bug in your code, does it have to hand over a failing test before anyone starts on a fix?</p>
+</div>
+
+<div style="margin:0 0 32px">
+<h2 style="margin:0 0 12px;font-size:20px">Radar summary</h2>
+<p>Where today's signals land. The weekend review decides what moves.</p><div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:14px;width:100%"><tr><th style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;font-weight:normal;color:var(--muted)">Radar item</th><th style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;font-weight:normal;color:var(--muted)">Now</th><th style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;font-weight:normal;color:var(--muted)">Today</th><th style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;font-weight:normal;color:var(--muted)">Touched</th></tr><tr><td style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;vertical-align:top"><b>Independent agent quality gates</b></td><td style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;vertical-align:top;white-space:nowrap"><span style="display:inline-block;padding:2px 10px;border-radius:999px;background-color:#34d399;border:1px solid #34d399;color:#08111d;font-size:12px;font-weight:bold;white-space:nowrap;margin-left:0">Production now</span></td><td style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;vertical-align:top">Strengthening. No move.</td><td style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;vertical-align:top">Tue</td></tr><tr><td style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;vertical-align:top"><b>Harness supply-chain controls</b></td><td style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;vertical-align:top;white-space:nowrap"><span style="display:inline-block;padding:2px 10px;border-radius:999px;background-color:#34d399;border:1px solid #34d399;color:#08111d;font-size:12px;font-weight:bold;white-space:nowrap;margin-left:0">Production now</span></td><td style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;vertical-align:top">Strengthening. No move.</td><td style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;vertical-align:top">Mon, Tue</td></tr><tr><td style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;vertical-align:top"><b>Spec to test enrichment</b></td><td style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;vertical-align:top;white-space:nowrap"><span style="display:inline-block;padding:2px 10px;border-radius:999px;background-color:#fbbf24;border:1px solid #fbbf24;color:#08111d;font-size:12px;font-weight:bold;white-space:nowrap;margin-left:0">Experiment now</span></td><td style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;vertical-align:top">Strengthening. No move.</td><td style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;vertical-align:top">Tue</td></tr><tr><td style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;vertical-align:top"><b>Agent reach controls</b></td><td style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;vertical-align:top;white-space:nowrap"><span style="display:inline-block;padding:2px 10px;border-radius:999px;background-color:#fbbf24;border:1px solid #fbbf24;color:#08111d;font-size:12px;font-weight:bold;white-space:nowrap;margin-left:0">Experiment now</span></td><td style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;vertical-align:top">Strengthening. No move.</td><td style="text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e3e7ec;vertical-align:top">Tue</td></tr></table></div>
+</div>
+<div style="padding-top:16px;border-top:1px solid rgba(148,163,184,.25);font-size:13px;color:var(--muted)">
+<a href="https://staudt.github.io/sdlc-radar">View the current SDLC Radar</a> · <a href="https://staudt.github.io/sdlc-radar/editions/2026-12-01.html">This edition</a>
+</div>
+</div></article></main>
+</body>
+</html>

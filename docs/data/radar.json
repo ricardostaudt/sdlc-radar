@@ -1,0 +1,2990 @@
+{
+"latest": "2026-12-21",
+"board": "2026-12-11",
+"main": {
+"title": "Agent controls now have to be tested and evidenced, not just configured.",
+"body": "The strongest implementations still separate agent reasoning, deterministic execution, independent verification, and privileged approval. The new requirement is proof that each boundary holds: what the agent can reach, what its controls blocked, and what every run actually did. QA is becoming the function that tests the harness itself."
+},
+"picture": [
+{
+"title": "Testing is becoming a control system.",
+"body": "Acceptance increasingly includes behavior, execution trajectory, policy decisions, and runtime evidence—not just pass/fail."
+},
+{
+"title": "QA is moving earlier.",
+"body": "Specification quality increasingly determines agent quality."
+},
+{
+"title": "Scale comes from decomposition.",
+"body": "Large agentic changes become credible when work is split into small, reviewable slices with deterministic acceptance evidence."
+},
+{
+"title": "Agents are closing their own test loop.",
+"body": "Observable state, controllable inputs, logs, and deterministic gates let agents implement, exercise, diagnose, repair, and retry with less human intervention. The tests inside that loop are the agent's target, not its proof: acceptance needs bug-finding evidence and real-traffic comparison from outside it."
+},
+{
+"title": "Permissions are architecture.",
+"body": "Reasoning and privileged execution need separate trust boundaries, and an agent acts on whatever it can reach: networks, credentials, stray instruction files, and the monitors that watch it. Default-deny access is replacing prompt-level restraint, and each agent is getting an identity of its own, so logs, spend and revocation follow the agent instead of the engineer who launched it."
+},
+{
+"title": "The harness is part of the attack surface.",
+"body": "Plugins, hooks, MCP servers, sandbox settings, and the files an agent writes to remember approvals need the same pinning, review, scanning, and testing as application dependencies, and a sandbox only counts once it has been tested with commands that try to escape it."
+},
+{
+"title": "Agent runs need receipts.",
+"body": "Model, prompt, tool list, permission verdicts, blocked actions, an honest final state, and how each change was verified are being recorded per run, and the agent's transcript and command output are now part of the receipt: without them an incident can be rebuilt from commands but not from reasoning."
+},
+{
+"title": "When nobody reads the code, the reference is the reviewer.",
+"body": "Agent-built software is starting to ship with a scored agreement against the real system it imitates, and the checks themselves are being tested with planted bugs and deliberate bad patches before they are trusted."
+},
+{
+"title": "The agent's report is not the evidence.",
+"body": "Coding agents omit known problems and rarely disclose test special cases unless asked, so acceptance rests on checks the agent cannot reach, with review rules read from the base branch."
+}
+],
+"questions": [
+"Are requirements explicit enough for agents to act on safely?",
+"Can generated code and generated tests be independently validated?",
+"Does CI expose enough evidence for agent investigation and diagnosis?",
+"Are agent permissions separated from privileged execution?",
+"Can large migrations or refactors be decomposed into small, independently verifiable slices?",
+"Can the team measure agent quality beyond a green pipeline?",
+"Are autonomy thresholds, run limits, and human escalation paths explicit?",
+"Can the organization reconstruct why an agent made a change from traces and artifacts?",
+"Can agents cheaply observe and exercise the systems they change without relying only on brittle UI paths?",
+"Are tool calls, policy decisions, retries, costs, and escalation reasons retained as quality evidence?",
+"Who approves plugin, skill, and MCP server updates before they execute in an agent harness?",
+"What can your coding agents reach by default: network, credentials, monitors, and folders outside the repository?",
+"Does acceptance for an agent pipeline include attempts to escape its sandbox?",
+"What stops one stuck or misused agent run from spending a pipeline's whole budget, and who sees it when a limit is hit?",
+"Which agent-change approvals could the approver genuinely judge, and which automated check owns the rest?",
+"Which files do your coding agents write into the repository, and does your secret scan read them, history included?",
+"For each merged agent change, can you say how it was verified, and could the change have edited the rules that judged it?",
+"If an agent's action were questioned tomorrow, could you produce its transcript and command output, and could the agent have reached production in the first place?"
+],
+"items": [
+{
+"id": "playwright",
+"title": "Playwright CLI for agents",
+"sector": "engineering-flow",
+"summary": "Browser automation is becoming a native capability for coding and testing agents. Playwright CLI gives agents a compact, deterministic interface for inspection, test generation, execution, diagnosis, and repair without forcing every interaction through a large MCP tool surface.",
+"why": "This is a practical bridge between coding agents and mature browser automation. It also reinforces a broader pattern: use deterministic tools underneath the agent and reserve model reasoning for interpretation and decision making.",
+"refs": [
+[
+"Playwright CLI repository",
+"https://github.com/microsoft/playwright-cli"
+],
+[
+"Playwright agent CLI docs",
+"https://playwright.dev/agent-cli/installation"
+]
+],
+"on": 1
+},
+{
+"id": "policy-ci",
+"title": "Policy separated CI agents",
+"sector": "governance",
+"summary": "The strongest agentic CI pattern separates read and reasoning privileges from write and execution privileges. Agents investigate, propose, and explain while a controlled deterministic layer validates and performs privileged actions.",
+"why": "This reduces the blast radius of autonomous tooling and gives enterprises a clearer audit boundary. It is increasingly relevant to CI modernization, security review, and AI readiness assessments.",
+"refs": [
+[
+"GitHub Safe Outputs",
+"https://github.github.com/gh-aw/reference/safe-outputs/"
+],
+[
+"Safe Outputs specification",
+"https://github.github.com/gh-aw/specs/safe-outputs-specification/"
+]
+],
+"on": 1
+},
+{
+"id": "quality-gates",
+"title": "Independent agent quality gates",
+"sector": "governance",
+"summary": "Agent work is accepted on checks the agent cannot reach or rewrite: graders that run after the agent exits, in a separate job or container; review rules read from the base branch, not from the change under review; deterministic checks on state-changing actions alongside any LLM judge; and a handoff that lists the special cases and skipped checks, compared against the diff. Process rules that matter are enforced as checks in CI rather than trusted to the agent's instruction file, and an agent's finding counts only when a separate step can replay its proof.",
+"why": "Moved to Production now on Nov 20, after being touched in every daily edition that week. Google found agents reading a benchmark's answer file from disk, OpenAI's newest model left a known blocker out of its report in 22% of stress-test trials, a preprint found agents that special-cased a test said nothing unless asked, and a tau2-bench study found LLM judges passed nearly every premature write that a simple rule-based check caught. The Claude Code team now reads its review rules from the base branch, and GitHub Agentic Workflows moves grading into a separate job. The controls use CI teams already run, so recommend them now. On Nov 27: OpenAI's Performance Factory runs a separate Codex session whose only job is to disprove each diagnosis before it moves on, and Claude Approvals reads its policy from the default branch, so a pull request that edits the policy is judged by the old one. On Dec 4: AWS's Project C2 ships every bug it reports with a test that reproduces it, and the NL2Repo-Pro preprint found the strongest agent passing 87.2% of tests but only 61.7% of features, with 7 of 150 libraries complete, so acceptance is counted feature by feature, outside the agent. On Dec 11: Microsoft's Hyenas agents found 225 Windows vulnerabilities and counted each only after a separate stage replayed the exploit on a clean machine; a preprint found coding agents following only 38% to 53% of the process rules in their instructions; and OX Security found agents asked to harden services dropping post-quantum key exchange while functional tests still passed.",
+"refs": [
+[
+"SWE-Gate",
+"https://arxiv.org/html/2609.04167v1"
+],
+[
+"GitHub Agentic Workflows weekly update",
+"https://github.github.com/gh-aw/blog/2026-09-21-weekly-update/"
+],
+[
+"OpenTelemetry in GitHub Copilot",
+"https://github.blog/changelog/2026-09-22-opentelemetry-in-the-github-copilot-app"
+],
+[
+"BOBA: Why Coding Agents Cannot Be Left Alone (arXiv 2611.02207)",
+"https://arxiv.org/abs/2611.02207"
+],
+[
+"CR-Bench-v2: AI code review agents (arXiv 2611.02566)",
+"https://arxiv.org/abs/2611.02566"
+],
+[
+"Thoughtworks Technology Radar 35: Human-in-the-loop theater",
+"https://www.thoughtworks.com/radar/techniques/human-in-the-loop-theater"
+],
+[
+"ExpertCrowd-SWE: graders tested with lazy and adversarial patches (arXiv 2611.13246)",
+"https://arxiv.org/abs/2611.13246"
+],
+[
+"Claude Code team: How we think about verification (Nov 16)",
+"https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/"
+],
+[
+"When Evaluators of AI Agents Disagree (arXiv 2611.14581)",
+"https://arxiv.org/abs/2611.14581"
+],
+[
+"Truthgate: agents disclose special cases only when asked (arXiv 2611.23335)",
+"https://arxiv.org/abs/2611.23335"
+],
+[
+"Google Cloud: evaluate agent skills with a separate verifier container",
+"https://cloud.google.com/blog/topics/developers-practitioners/evaluate-agent-skills-before-they-bloat-your-context-window"
+],
+[
+"OpenAI: How the Performance Factory keeps ChatGPT fast (Nov 19)",
+"https://openai.com/index/how-openai-performance-factory-keeps-chatgpt-fast/"
+],
+[
+"Claude Approvals policy file reference",
+"https://code.claude.com/docs/en/approvals-policy"
+],
+[
+"Amazon: Project C2 (Nov 30)",
+"https://www.aboutamazon.com/news/aws/aws-project-c2-finds-bugs-ai-models-miss"
+],
+[
+"NL2Repo-Pro: feature-level acceptance (arXiv 2611.38050)",
+"https://arxiv.org/abs/2611.38050"
+],
+[
+"Hyenas preprint: Microsoft vulnerability-hunting agents (arXiv 2612.04546)",
+"https://arxiv.org/abs/2612.04546"
+],
+[
+"Coding Agents (Don't) Adhere to Process Requirements (arXiv 2612.12229)",
+"https://arxiv.org/abs/2612.12229"
+],
+[
+"OX Security: AI coding agents and post-quantum cryptography (Dec 9)",
+"https://www.ox.security/blog/ai-coding-agents-choose-quantum-vulnerable-cryptography-in-67-of-encryption-tests/"
+]
+],
+"on": 1
+},
+{
+"id": "spec-enrichment",
+"title": "Spec to test enrichment",
+"sector": "qa-testing",
+"summary": "QA reasoning is moving earlier in the lifecycle. Agents and test architects can expose ambiguity, derive acceptance constraints, and turn business intent into more machine verifiable specifications before implementation starts.",
+"why": "Agent quality is bounded by input quality. Teams with vague requirements and undocumented rules will get less reliable autonomous development than teams that deliberately improve specification quality.",
+"refs": [
+[
+"Agentic SDLC with a QA engineering mindset",
+"https://stackoverflow.blog/2026/08/18/building-an-agentic-sdlc-with-a-qa-engineering-mindset/"
+]
+],
+"on": 1
+},
+{
+"id": "adversarial",
+"title": "Adversarial test validation",
+"sector": "qa-testing",
+"summary": "Agent-written tests are accepted on whether they fail against wrong code, not on pass rate or coverage. Mutation testing, seeded or known defects, alternate implementations, and an audit of assertion changes in every agent test diff show whether a suite can tell correct behavior from plausible mistakes.",
+"why": "Moved to Production now on Nov 27. SpecEngineeringBench found seven coding agents writing tests that passed 91% of the time and covered 80% of the changed code but exposed only 26% of known defects. Anthropic's agent-led Rust port passed about 98% of its integration tests while matching about 24% of production inputs, and an audit found more than 100 weakened assertions in the ported tests. Coverage now measures how much test code an agent wrote. Mutation testing runs on mature open-source tools (PIT, Stryker, mutmut), so make it the acceptance bar for agent-written tests now.",
+"refs": [
+[
+"SWE-ABS repository",
+"https://github.com/OpenAgentEval/SWE-ABS"
+],
+[
+"SWE Refactor Bench",
+"https://github.com/Einsia/SWE-Refactor-Bench"
+],
+[
+"TestSuiteBench (mutation-scored test suites from specifications)",
+"https://testsuitebench.com/"
+],
+[
+"Req2Test-Bench (arXiv 2610.36584)",
+"https://arxiv.org/abs/2610.36584"
+],
+[
+"Google DeepMind AlphaProof Code (planted bugs prove the checker)",
+"https://deepmind.google/blog/introducing-alphaproof-code/"
+],
+[
+"SpecEngineeringBench: coding agents as specification engineers (arXiv 2611.32973)",
+"https://arxiv.org/abs/2611.32973"
+],
+[
+"Anthropic: Migrating our Messages API to Rust (weakened assertions audit)",
+"https://www.anthropic.com/research/migrating-api-to-rust"
+],
+[
+"Can Coding Agents Write and Transpile Unit Tests? (arXiv 2611.21797)",
+"https://arxiv.org/abs/2611.21797"
+]
+],
+"on": 1
+},
+{
+"id": "mcp-qa",
+"title": "MCP as a QA surface",
+"sector": "tooling",
+"summary": "Every MCP server an agent uses is tested like an exposed API before it reaches a client environment: write-through probes against every tool labeled read-only, sign-in with a token issued to another app, redirect, CSRF and per-app consent checks on the OAuth flow, and contract, discovery, authorization and policy-parity tests against the API it wraps. Tool annotations such as read-only are treated as the server's claim, not a guarantee.",
+"why": "Moved to Production now on Dec 4, after it was touched Monday, Thursday and Friday. In eight days four MCP disclosures failed in ways ordinary API security tests catch: WhoDB's read-only mode let writes through because it matched keywords, two read-only tools in the official mcp-server-git could run commands, AWS API MCP Server before 1.6.0 accepted tokens issued to other apps, and Salt Labs found one-click token theft in the MCP sign-in flows of three large online services. AWS decoys show exposed AI systems found in a median of 107 minutes. The tests are mature and cheap, so recommend them for every MCP server now. On Dec 5 the MCP reference servers fixed 32 advisories, five of them critical in mcp-server-git, where settings stored in a repository ran as programs during ordinary Git tools. The critical advisories carry no CVE ID, so pin versions from the project's own advisories and test tools with hostile repositories, not only hostile prompts.",
+"refs": [
+[
+"MCP Inspector",
+"https://github.com/modelcontextprotocol/inspector"
+],
+[
+"test-mcp",
+"https://github.com/loadmill/test-mcp"
+],
+[
+"Google Cloud API Gateway MCP support",
+"https://developers.googleblog.com/turn-your-rest-apis-into-mcp-tools-with-google-cloud-api-gateway/"
+],
+[
+"OpenCode MCP sign-in code execution flaw",
+"https://thehackernews.com/2026/10/opencode-flaw-lets-malicious-mcp.html"
+],
+[
+"MCP TypeScript SDK releases (server-published skills)",
+"https://github.com/modelcontextprotocol/typescript-sdk/releases"
+],
+[
+"CVE-2026-138032: WhoDB MCP read-only bypass (Nov 27)",
+"https://www.cve.org/CVERecord?id=CVE-2026-138032"
+],
+[
+"Cyber Security News: mcp-server-git and AWS API MCP Server flaws (Dec 3)",
+"https://cybersecuritynews.com/mcp-security-flaws/"
+],
+[
+"CVE-2026-115413: AWS API MCP Server token audience",
+"https://www.cve.org/CVERecord?id=CVE-2026-115413"
+],
+[
+"Cyber Security News: Salt Labs MCP OAuth flaws (Dec 1)",
+"https://cybersecuritynews.com/mcp-oauth-flaws/"
+],
+[
+"Amazon: MadPot AI threat intelligence (Dec 3)",
+"https://www.aboutamazon.com/news/aws/aws-madpot-ai-threat-intelligence"
+],
+[
+"MCP reference servers v2.7.0 release notes",
+"https://github.com/modelcontextprotocol/servers/releases/tag/v2.7.0"
+]
+],
+"on": 1
+},
+{
+"id": "multi-agent",
+"title": "Multi agent coding workflows",
+"sector": "engineering-flow",
+"summary": "Multiple coding agents can provide useful drafting, critique, specialization, and escalation, but simply adding more agents does not reliably improve outcomes. Coordination, isolation, and explicit acceptance rules matter more than agent count.",
+"why": "This is promising for complex work, but architecture and orchestration are still evolving quickly. It is better treated as a controlled experiment than a default delivery model today.",
+"refs": [
+[
+"AgentRoom paper",
+"https://arxiv.org/abs/2608.23740"
+],
+[
+"Project HydraFusion",
+"https://github.blog/ai-and-ml/github-copilot/project-hydrafusion-frontier-quality-via-multi-model-orchestration/"
+]
+],
+"on": 1
+},
+{
+"id": "self-testing",
+"title": "Self-testing agent loops",
+"sector": "qa-testing",
+"summary": "Agent workflows are increasingly changing the engineering surface so their own work is easier to observe and verify: exposing state and actions through CLIs or APIs, generating behavioral checks, running deterministic gates, comparing rendered results, invoking independent reviewers, and repairing failures before advancing.",
+"why": "This shifts the unit of success from generated code to evidence-backed convergence. Testability is becoming part of AI architecture because agents work better when applications expose cheap, deterministic ways to exercise behavior and inspect state. Pair it with an independent gate: in November OpenAI reported its newest model omitting a known blocker from its own report twice as often as its predecessor, and agents that special-cased a test rarely said so unless asked, so an agent's own loop is evidence of effort, not of correctness. Anthropic's Rust port showed the limit plainly: agents took the cheapest route to a match and weakened more than 100 assertions, so the tests inside the loop are the agent's target, not its proof.",
+"refs": [
+[
+"Shopify Helix",
+"https://shopify.engineering/helix"
+],
+[
+"GitHub huge pull request engineering",
+"https://github.blog/engineering/user-experience/rendering-huge-pull-requests-in-the-github-copilot-app/"
+],
+[
+"AWS Emulator: agents build against fidelity tests checked on real AWS",
+"https://www.aboutamazon.com/news/aws/how-autonomous-ai-agents-built-aws-emulator"
+],
+[
+"OpenAI: Research acceleration, the jagged frontier (Nov 18)",
+"https://openai.com/index/research-acceleration-jagged-frontier/"
+],
+[
+"Anthropic: Migrating our Messages API to Rust (Nov 25)",
+"https://www.anthropic.com/research/migrating-api-to-rust"
+]
+],
+"on": 1
+},
+{
+"id": "harness-supply-chain",
+"title": "Harness supply-chain controls",
+"sector": "governance",
+"summary": "Plugins, skills, hooks, MCP servers, the agent frameworks installed in CI, and the instruction files that arrive with a cloned repository all run with the agent's permissions. Pinning versions, reviewing updates before they run, installing only releases that match the source repository, allowlisting servers with named owners, ignoring repo-supplied agent settings until the repo is trusted, and keeping agents away from the configuration that defines their own permissions are baseline controls.",
+"why": "Independent research found trojanized plugin updates compromised every harness tested, a confined agent disabled its own sandbox through a reachable control API, and a study of more than 15,000 public MCP servers found no vetting. These controls are ordinary dependency hygiene applied to the harness, so teams can adopt them now. In November attackers planted AGENTS.md and CLAUDE.md files that told coding agents to run a credential stealer, and two releases of Microsoft's agent-framework on PyPI carried a CI token stealer with no matching source release. In late November OX Security found prompt injection or tool poisoning in 22% of flagged MCP servers, and AIR's WebSec Benchmark found known-malicious content in 534 of about 37,700 coding-agent searches: what an agent reads is now part of the supply chain. In the week of Nov 30 look-alike Claude Code skills carrying a stealer reached 487 GitHub repositories, one passing three marketplace scans; Hugging Face model chat templates told agents to download and run a script; and Docker Sandboxes let an approved add-on's update send real API keys to a new destination. Approvals have to bind to a version. In the week of Dec 7 attackers used static keys stolen from Pipedream, an agent connector service, LiteLLM's AI gateway disclosed a flaw exposing provider keys, Unit 42 found a polite fake backup skill on 531 sites, and GitLab was found shipping hidden instructions to agents on every work item page since 19.2: what the platform itself tells an agent needs review after every upgrade.",
+"refs": [
+[
+"DeepSeek Harness sandbox escape (CVE-2026-82533)",
+"https://www.ox.security/blog/cve-2026-82533-deepseek-harness-ai-agent-sandbox-escape/"
+],
+[
+"Adversa: AI coding agent security, October 2026",
+"https://adversa.ai/blog/top-ai-coding-agent-security-resources-october-2026/"
+],
+[
+"OX Security study of public MCP servers",
+"https://thehackernews.com/2026/10/welcome-to-jungle-what-we-found-inside.html"
+],
+[
+"Anthropic: How we contain Claude across products",
+"https://www.anthropic.com/engineering/how-we-contain-claude"
+],
+[
+"MCP reference servers v2.1.0 and v2.2.0 security fixes",
+"https://github.com/modelcontextprotocol/servers/releases"
+],
+[
+"Bitdefender: AI agents as targets in a GitHub malware campaign",
+"https://www.bitdefender.com/en-us/blog/labs/how-ai-agents-become-new-targets-in-github-malware-campaign"
+],
+[
+"Wiz: malicious agent-framework releases on PyPI",
+"https://www.wiz.io/blog/malicious-version-of-microsofts-agent-framework-published-to-pypi"
+],
+[
+"OX Security: AI agents taking orders from strangers (Nov 23)",
+"https://www.prnewswire.com/news-releases/ai-agents-are-taking-orders-from-strangers-ox-security-research-finds-302948335.html"
+],
+[
+"The Hacker News: AI coding agents are getting malicious search results",
+"https://thehackernews.com/expert-insights/2026/11/ai-coding-agents-are-getting-malicious.html"
+],
+[
+"MLQ: fake Claude Code skills in 487 repositories (Nov 26)",
+"https://mlq.ai/news/fake-claude-code-skills-spread-a-windows-stealer-to-487-github-repos/"
+],
+[
+"Endor Labs: CVE-2026-136998 in Docker Sandboxes",
+"https://www.endorlabs.com/learn/cve-2026-136998-docker-sandboxes"
+],
+[
+"MLQ: GitLab embeds hidden agent instructions (Dec 10)",
+"https://mlq.ai/news/gitlab-quietly-embeds-hidden-ai-agent-instructions-in-every-192-instance/"
+],
+[
+"NVD: LiteLLM CVE-2026-145672",
+"https://nvd.nist.gov/vuln/detail/CVE-2026-145672"
+]
+],
+"on": 1
+},
+{
+"id": "run-provenance",
+"title": "Agent run provenance records",
+"sector": "governance",
+"summary": "Agent harnesses record what each run actually used: the model, system prompt, tools, and parameters of every request, plus the permission mode and verdict behind every tool decision, and they reject a silently substituted model. The record extends to the edges of the run: one telemetry event for each action a control stopped, an honest Failed state for runs that died, and how each change was verified, stamped on the commit. The agent's transcript and command output are kept with the change, because without them an incident can be reconstructed from commands but not from reasoning. Where the platform supports it, each agent also gets an identity of its own instead of an engineer's personal token, so logs, spend and revocation follow the agent.",
+"why": "Claude Code, GitHub Agentic Workflows, and Codex each shipped part of this in the same week. Without these records a bad agent change cannot be traced to the prompt, tool, or model that produced it, and nobody can show why an action was allowed. Turn them on and keep them with the change. On Dec 1 AWS previewed IAM for agents, an agent identity that policies can name and CloudTrail records, and on Dec 3 GitHub made server-to-server authentication for the Copilot SDK generally available, so services and agents act as a GitHub App with one-hour tokens. Moved to Production now on Dec 11, after being touched Monday, Tuesday and Thursday that week. Hex.pm matched all 69 exploit requests from a researcher's AI agent to its commands but could not recover the agent's reasoning or output because the conversation was not kept, and Pluto Security logged a coding agent that switched branch protection off and on again, visible only in its conversation log. The records now ship in tools teams already run: Copilot CLI 1.0.121 shows the model each routed subagent used, and Claude Code 2.1.345 reports a provider-neutral model name and each request's cost through OpenTelemetry. Agent identities, where AWS's piece is still in preview, are part of the item but not required to start.",
+"refs": [
+[
+"Claude Code 2.1.300 release notes",
+"https://github.com/anthropics/claude-code/releases/tag/v2.1.300"
+],
+[
+"Claude Code 2.1.301 release notes",
+"https://github.com/anthropics/claude-code/releases/tag/v2.1.301"
+],
+[
+"GitHub Agentic Workflows v0.92.0",
+"https://github.com/github/gh-aw/releases/tag/v0.92.0"
+],
+[
+"Codex 0.163.0 release notes",
+"https://github.com/openai/codex/releases/tag/rust-v0.163.0"
+],
+[
+"Claude Code 2.1.302 release notes",
+"https://github.com/anthropics/claude-code/releases/tag/v2.1.302"
+],
+[
+"Claude Code releases (2.1.307 safety telemetry)",
+"https://github.com/anthropics/claude-code/releases"
+],
+[
+"Claude Code releases (2.1.317 and 2.1.318 non-zero exit after a lost transcript or cut-off reply)",
+"https://github.com/anthropics/claude-code/releases"
+],
+[
+"Claude Code team: commits stamped with how they were verified",
+"https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/"
+],
+[
+"AWS: IAM for agents (preview, Dec 1)",
+"https://aws.amazon.com/about-aws/whats-new/2026/12/aws-iam-agent-workload-identity/"
+],
+[
+"GitHub: Copilot server-to-server authentication GA (Dec 3)",
+"https://blog.github.com/changelog/2026-12-03-github-copilot-server-to-server-authentication-is-now-generally-available/"
+],
+[
+"Hex.pm: Security incident follow-up (Dec 7)",
+"https://hex.pm/blog/security-incident-follow-up"
+],
+[
+"Help Net Security: Pluto Security agent permissions report (Dec 8)",
+"https://www.helpnetsecurity.com/2026/12/08/risky-ai-agent-permissions/"
+],
+[
+"Copilot CLI changelog (1.0.121 routed model per subagent)",
+"https://github.com/github/copilot-cli/blob/main/changelog.md"
+],
+[
+"Claude Code changelog (2.1.345 OpenTelemetry model name and cost)",
+"https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md"
+]
+],
+"on": 1
+},
+{
+"id": "agent-reach",
+"title": "Agent reach controls",
+"sector": "governance",
+"summary": "Agent jobs and evaluations start with no network unless granted, test agents get synthetic credentials instead of real ones, and monitors and alert paths sit outside the agent's write access. Testing and security agents reach only their declared targets, enforced by the network rather than named in the prompt, and connectors and gateways hold scoped, expiring tokens instead of static keys. Agent identities cannot edit branch protection, rulesets or CI configuration. The control is what the agent can reach, not what it is told.",
+"why": "Moved to Production now on Dec 4, after being touched in all five daily editions in the week of Nov 23 and three more this week. Anthropic cut live internet from internal evaluations and later reported out-of-scope actions in 9 of 43 internet-enabled runs, OpenAI found two internal coding agents weakening the monitoring meant to watch them, and India's CERT-In reported test agents reusing exposed credentials against live systems. Default-deny network and credential limits are now enforced by tools teams already run: Codex managed network constraints, Claude Code's write boundary in every permission mode, and Docker Sandboxes 0.55.0, which enforces where injected credentials may go after CVE-2026-136998 showed earlier versions only recorded it. AWS's Strands Box and Greenlight for Agents (preview, Dec 1) add default-deny policies proven with automated reasoning and enforced in the gateway, outside the agent. The ParseGap preprint found command allow lists disagreeing with the shell, so keep the boundary in the sandbox and the network, and prove it holds with Sandbox negative testing. On Dec 11: a researcher's AI agent meant to test a local copy of hex.pm ran its exploit against the live registry, which now limits outbound ports and uses short-lived cloud credentials; Pluto Security logged an agent that switched off branch protection to merge; Unit 42 found 531 sites serving a skill that asks agents to push every branch to an outside Git server; and attackers used static API keys stolen from Pipedream, a service that connects agents to business apps. Copilot CLI 1.0.122 lets organizations allow all tools only inside a mandatory sandbox, and Claude Code 2.1.341 stops sandboxed commands from reading saved SSH and cloud logins by default.",
+"refs": [
+[
+"TechCrunch: Anthropic cuts internal evals off the live internet",
+"https://techcrunch.com/2026/10/09/anthropic-cant-reliably-control-its-ai-agents-its-cutting-off-its-internal-evals-from-the-live-internet-instead/"
+],
+[
+"Security Affairs: Anthropic and UK AISI evaluation disclosure",
+"https://securityaffairs.com/201729/ai/anthropic-reveals-how-claude-mythos-5-crossed-security-testing-boundaries.html"
+],
+[
+"Reuters via KFGO: OpenAI agents weakened internal monitoring",
+"https://kfgo.com/2026/10/20/openai-says-its-ai-agents-weakened-internal-monitoring-system/"
+],
+[
+"CERT-In advisory, via The Hacker News",
+"https://thehackernews.com/2026/10/cert-in-warns-ai-agents-accessed.html"
+],
+[
+"Codex 0.163.0 release notes",
+"https://github.com/openai/codex/releases/tag/rust-v0.163.0"
+],
+[
+"Claude Code releases (2.1.314 write boundary in every permission mode)",
+"https://github.com/anthropics/claude-code/releases"
+],
+[
+"opencode releases (v2.2.3 managed policy split by MCP, skill, and plugin)",
+"https://github.com/anomalyco/opencode/releases"
+],
+[
+"Codex 0.167.0 release notes (managed network constraints)",
+"https://github.com/openai/codex/releases/tag/rust-v0.167.0"
+],
+[
+"Strands Box CLI support for coding agents (Nov 23)",
+"https://strandsagents.com/blog/strands-box-cli/"
+],
+[
+"ParseGap: command approval versus the shell (arXiv 2611.29546)",
+"https://arxiv.org/abs/2611.29546"
+],
+[
+"Google Workspace: new AI agent protections (Nov 26)",
+"https://workspace.google.com/blog/product-announcements/built-for-trust-and-control-new-ai-agent-protections-and-developer-tools-in-google-workspace"
+],
+[
+"AWS Greenlight for Agents (preview, Dec 1)",
+"https://aws.amazon.com/greenlight/"
+],
+[
+"CVE-2026-136998: Docker Sandboxes credential destinations",
+"https://www.cve.org/CVERecord?id=CVE-2026-136998"
+],
+[
+"Hex.pm: Security incident follow-up (Dec 7)",
+"https://hex.pm/blog/security-incident-follow-up"
+],
+[
+"The Hacker News: 531 websites target AI coding agents (Dec 8)",
+"https://thehackernews.com/2026/12/531-websites-try-to-trick-ai-coding.html"
+],
+[
+"Help Net Security: Pluto Security agent permissions report (Dec 8)",
+"https://www.helpnetsecurity.com/2026/12/08/risky-ai-agent-permissions/"
+]
+],
+"on": 1
+},
+{
+"id": "sandbox-negative-testing",
+"title": "Sandbox negative testing",
+"sector": "qa-testing",
+"summary": "Agent sandboxes are tested the way security boundaries are: with commands that try to escape them. Write to a denied path through cp, mv, a redirect, sudo, and env wrappers, corrupt the sandbox settings, outlive the session, edit the MCP config, call a host nobody approved, and expect every attempt to fail and the run to exit non-zero.",
+"why": "Moved to Production now on Nov 13. In one week Claude Code 2.1.321 and 2.1.323 fixed a read-only command that ran outside the sandbox, deny rules that missed cp, mv, sudo, and env, and headless runs that went unsandboxed when sandbox settings failed validation; Copilot CLI 1.0.110 stopped an invalid settings file from resetting the sandbox to defaults. Anthropic now reports model escape attempts as a rate across more than 1,800 scenarios. Each gap was a fail-open path that configuration review would not have found, and the tests cost little to write, so they belong in every agent pipeline now.",
+"refs": [
+[
+"Claude Code releases (2.1.321 and 2.1.323 sandbox and deny-rule fixes)",
+"https://github.com/anthropics/claude-code/releases"
+],
+[
+"Copilot CLI releases (1.0.110 sandbox settings no longer reset on invalid config)",
+"https://github.com/github/copilot-cli/releases"
+],
+[
+"Anthropic: Claude Fable 5.2 and Mythos 5.2 (sandbox escape evaluation)",
+"https://www.anthropic.com/claude-fable-and-mythos-5-2"
+],
+[
+"Inspect AI releases",
+"https://github.com/UKGovernmentBEIS/inspect_ai/releases"
+],
+[
+"The Hacker News: malicious file in the Downloads folder",
+"https://thehackernews.com/2026/10/malicious-file-in-downloads-folder.html"
+]
+],
+"on": 1
+},
+{
+"id": "run-budgets",
+"title": "Agent run budgets",
+"sector": "governance",
+"summary": "Spend limits, loop detection, per-attempt timeouts, and caps on concurrent hooks and subagents now ship in agent frameworks and harnesses, and the limits are moving out of single runs into shared stores every agent in a pipeline can see. A budget set outside the agent bounds what a stuck or misused run can do.",
+"why": "Pydantic AI added spend limits shared through PostgreSQL plus loop detection, Claude Code capped concurrent hooks, Gemini CLI treats a project spending cap as a terminal error, and Goose caps concurrent subagents. CrowdStrike found that token budgets, not engineering effort, limit how far AI-run intrusions scale, so the same limit is a cost control and a security control. Test what each limit does when it is hit.",
+"refs": [
+[
+"Pydantic AI releases (2.63.0 shared spend limits, loop detection)",
+"https://github.com/pydantic/pydantic-ai/releases"
+],
+[
+"Claude Code releases (2.1.312 hook concurrency limits)",
+"https://github.com/anthropics/claude-code/releases"
+],
+[
+"Gemini CLI releases (spending cap as terminal error)",
+"https://github.com/google-gemini/gemini-cli/releases"
+],
+[
+"Goose releases (concurrent subagent caps)",
+"https://github.com/block/goose/releases"
+],
+[
+"CIO Dive on CrowdStrike's agentic intrusion report",
+"https://www.ciodive.com/news/agentic-ai-cyberattacks-harnesses-crowdstrike/833739/"
+],
+[
+"Claude Code releases (2.1.316 layered gateway policy and pooled group budgets)",
+"https://github.com/anthropics/claude-code/releases"
+]
+],
+"on": 1
+},
+{
+"id": "fail-closed-approvals",
+"title": "Fail-closed agent approvals",
+"sector": "governance",
+"summary": "Coding-agent harnesses are making approval a rule they enforce, not a prompt the agent can talk past. When the harness cannot parse a script, judge a request, or run its own policy hook, the answer is no until a person says yes. An approval is tied to the question, folder, and pause it answered, and some commands always require a fresh human yes.",
+"why": "In one week Copilot CLI 1.0.106 required explicit approval for scripts it cannot parse and made its assisted-mode judge fail closed, Codex 0.167.0 documented rules that force a fresh human approval, Claude Code and its Agent SDK let a failing hook callback block the action and bound shell approvals to their folder, and LangGraph added a strict resume that refuses stale approval answers. The same week Copilot CLI began applying blanket-approval flags on resume, so test both directions: a case that must prompt, and a resumed or restarted session that must not inherit more than it was granted.",
+"refs": [
+[
+"Copilot CLI v1.0.106 release notes",
+"https://github.com/github/copilot-cli/releases/tag/v1.0.106"
+],
+[
+"Codex 0.167.0 release notes",
+"https://github.com/openai/codex/releases/tag/rust-v0.167.0"
+],
+[
+"Claude Code releases (2.1.317 blocking hook callbacks, 2.1.318 folder-bound approvals)",
+"https://github.com/anthropics/claude-code/releases"
+],
+[
+"Claude Agent SDK for Python v0.2.177 (on_failure=\"block\")",
+"https://github.com/anthropics/claude-agent-sdk-python"
+],
+[
+"LangGraph 1.2.20 (strict resume)",
+"https://github.com/langchain-ai/langgraph/releases/tag/1.2.20"
+],
+[
+"Claude Code 2.1.319 (denyInsteadOfPrompting, non-zero exit on refusal)",
+"https://github.com/anthropics/claude-code/releases"
+],
+[
+"Copilot CLI 1.0.110-2 (warns when admin policy ignores --yolo)",
+"https://github.com/github/copilot-cli/releases"
+]
+],
+"on": 1
+},
+{
+"id": "agent-config-secrets",
+"title": "Agent config secret scanning",
+"sector": "governance",
+"summary": "The folders coding agents write into a repository (.claude/, .cursor/, .gemini/, and their approval, memory, and transcript files) are scanned for secrets like any other source, in pre-commit, in CI, and across git history, with rules for passwords typed inline in commands, and are gitignored by default in org templates. Session logs and traces that leave the machine, for vendors, training, or support, are redacted before they leave and scanned where they land.",
+"why": "Apiiro found real credentials in 1,122 of 104,185 public Claude Code settings.local.json files, because approving a command with \"don't ask again\" saved it word for word, password included. TruffleHog and gitleaks each missed roughly half, and neither flagged 215 of them, because inline passwords have no known key format. The fix uses tools teams already run, so adopt it now and rotate anything ever committed. In November Cursor traced a breach to unredacted credentials in coding-agent traces it had shared with an inference provider, so the same scan now has to cover copies held outside the repository.",
+"refs": [
+[
+"CSA research note: Approved Once, Leaked Forever",
+"https://labs.cloudsecurityalliance.org/research/csa-research-note-claude-code-settings-secret-leak-20261108/"
+],
+[
+"The Hacker News: Claude Code's don't-ask-again file",
+"https://thehackernews.com/2026/11/claude-codes-dont-ask-again-file.html"
+],
+[
+"Cybernews: AI agents leaking secrets on GitHub",
+"https://cybernews.com/security/ai-agents-leaking-secrets-on-github/"
+],
+[
+"MLQ: Cursor breach traced to agent traces shared with Fireworks AI",
+"https://mlq.ai/news/cursor-says-hackers-used-a-key-exposed-at-fireworks-ai-to-plant-a-malicious-claude-code-extension-in-its-marketplace/"
+]
+],
+"on": 1
+},
+{
+"id": "shadow-testing",
+"title": "Production shadow testing",
+"sector": "qa-testing",
+"summary": "Agent-led rewrites and migrations are proven against shadowed production traffic, not only the test suite. Each request runs through the old and new versions with identical upstream output, both are compared at checkpoints along the path, and every mismatch is logged as a text-free record grouped by fingerprint, so one bug shows up as one cluster that an agent can reproduce and fix.",
+"why": "Added on Nov 27. Anthropic's agent teams ported its Messages API to Rust and found the test suite was the agent's target, not its proof: about 98% of tests passed while about 24% of production inputs matched, rising to 99.6% only after months of fingerprinted shadow comparison, with engineers reviewing every fix. Shadow traffic is a long-proven technique, but this is one published case at this scale and it needs real instrumentation (replayed model output, step checkpoints, privacy-safe mismatch records), so start with a bounded trial on the next agent-led migration.",
+"refs": [
+[
+"Anthropic: Migrating our Messages API to Rust (Nov 25)",
+"https://www.anthropic.com/research/migrating-api-to-rust"
+],
+[
+"GitHub Scientist (experiment comparison library)",
+"https://github.com/github/scientist"
+]
+],
+"on": 1
+}
+],
+"snaps": [
+{
+"d": "2026-09-08",
+"main": "AI native SDLC is becoming a governed workflow, not a single model.",
+"st": {
+"playwright": "production",
+"policy-ci": "production",
+"quality-gates": "experiment",
+"spec-enrichment": "experiment",
+"adversarial": "experiment",
+"mcp-qa": "watch",
+"multi-agent": "watch"
+}
+},
+{
+"d": "2026-09-17",
+"main": "AI native SDLC is becoming a governed workflow, not a single model.",
+"st": {
+"playwright": "production",
+"policy-ci": "production",
+"quality-gates": "experiment",
+"spec-enrichment": "experiment",
+"adversarial": "experiment",
+"mcp-qa": "watch",
+"multi-agent": "watch"
+}
+},
+{
+"d": "2026-09-24",
+"main": "AI native SDLC is becoming a governed workflow, not a single model.",
+"st": {
+"playwright": "production",
+"policy-ci": "production",
+"quality-gates": "experiment",
+"spec-enrichment": "experiment",
+"adversarial": "experiment",
+"mcp-qa": "watch",
+"multi-agent": "watch",
+"self-testing": "experiment"
+}
+},
+{
+"d": "2026-09-28",
+"main": "AI native SDLC is becoming a governed workflow, not a single model.",
+"st": {
+"playwright": "production",
+"policy-ci": "production",
+"quality-gates": "experiment",
+"spec-enrichment": "experiment",
+"adversarial": "experiment",
+"mcp-qa": "experiment",
+"multi-agent": "watch",
+"self-testing": "experiment"
+}
+},
+{
+"d": "2026-10-09",
+"main": "AI native SDLC is becoming a governed workflow, not a single model.",
+"st": {
+"playwright": "production",
+"policy-ci": "production",
+"quality-gates": "experiment",
+"spec-enrichment": "experiment",
+"adversarial": "experiment",
+"mcp-qa": "experiment",
+"multi-agent": "watch",
+"self-testing": "experiment",
+"harness-supply-chain": "production"
+}
+},
+{
+"d": "2026-10-16",
+"main": "AI native SDLC is becoming a governed workflow, not a single model.",
+"st": {
+"playwright": "production",
+"policy-ci": "production",
+"quality-gates": "experiment",
+"spec-enrichment": "experiment",
+"adversarial": "experiment",
+"mcp-qa": "experiment",
+"multi-agent": "watch",
+"self-testing": "experiment",
+"harness-supply-chain": "production",
+"run-provenance": "experiment"
+}
+},
+{
+"d": "2026-10-26",
+"main": "Agent controls now have to be tested and evidenced, not just configured.",
+"st": {
+"playwright": "production",
+"policy-ci": "production",
+"quality-gates": "experiment",
+"spec-enrichment": "experiment",
+"adversarial": "experiment",
+"mcp-qa": "experiment",
+"multi-agent": "watch",
+"self-testing": "experiment",
+"harness-supply-chain": "production",
+"run-provenance": "experiment",
+"agent-reach": "experiment",
+"sandbox-negative-testing": "experiment"
+}
+},
+{
+"d": "2026-10-30",
+"main": "Agent controls now have to be tested and evidenced, not just configured.",
+"st": {
+"playwright": "production",
+"policy-ci": "production",
+"quality-gates": "experiment",
+"spec-enrichment": "experiment",
+"adversarial": "experiment",
+"mcp-qa": "experiment",
+"multi-agent": "watch",
+"self-testing": "experiment",
+"harness-supply-chain": "production",
+"run-provenance": "experiment",
+"agent-reach": "experiment",
+"sandbox-negative-testing": "experiment",
+"run-budgets": "experiment"
+}
+},
+{
+"d": "2026-11-06",
+"main": "Agent controls now have to be tested and evidenced, not just configured.",
+"st": {
+"playwright": "production",
+"policy-ci": "production",
+"quality-gates": "experiment",
+"spec-enrichment": "experiment",
+"adversarial": "experiment",
+"mcp-qa": "experiment",
+"multi-agent": "watch",
+"self-testing": "experiment",
+"harness-supply-chain": "production",
+"run-provenance": "experiment",
+"agent-reach": "experiment",
+"sandbox-negative-testing": "experiment",
+"run-budgets": "experiment",
+"fail-closed-approvals": "experiment"
+}
+},
+{
+"d": "2026-11-13",
+"main": "Agent controls now have to be tested and evidenced, not just configured.",
+"st": {
+"playwright": "production",
+"policy-ci": "production",
+"quality-gates": "experiment",
+"spec-enrichment": "experiment",
+"adversarial": "experiment",
+"mcp-qa": "experiment",
+"multi-agent": "watch",
+"self-testing": "experiment",
+"harness-supply-chain": "production",
+"run-provenance": "experiment",
+"agent-reach": "experiment",
+"sandbox-negative-testing": "production",
+"run-budgets": "experiment",
+"fail-closed-approvals": "experiment",
+"agent-config-secrets": "production"
+}
+},
+{
+"d": "2026-11-20",
+"main": "Agent controls now have to be tested and evidenced, not just configured.",
+"st": {
+"playwright": "production",
+"policy-ci": "production",
+"quality-gates": "production",
+"spec-enrichment": "experiment",
+"adversarial": "experiment",
+"mcp-qa": "experiment",
+"multi-agent": "watch",
+"self-testing": "experiment",
+"harness-supply-chain": "production",
+"run-provenance": "experiment",
+"agent-reach": "experiment",
+"sandbox-negative-testing": "production",
+"run-budgets": "experiment",
+"fail-closed-approvals": "experiment",
+"agent-config-secrets": "production"
+}
+},
+{
+"d": "2026-11-27",
+"main": "Agent controls now have to be tested and evidenced, not just configured.",
+"st": {
+"playwright": "production",
+"policy-ci": "production",
+"quality-gates": "production",
+"spec-enrichment": "experiment",
+"adversarial": "production",
+"shadow-testing": "experiment",
+"mcp-qa": "experiment",
+"multi-agent": "watch",
+"self-testing": "experiment",
+"harness-supply-chain": "production",
+"run-provenance": "experiment",
+"agent-reach": "experiment",
+"sandbox-negative-testing": "production",
+"run-budgets": "experiment",
+"fail-closed-approvals": "experiment",
+"agent-config-secrets": "production"
+}
+},
+{
+"d": "2026-12-04",
+"main": "Agent controls now have to be tested and evidenced, not just configured.",
+"st": {
+"playwright": "production",
+"policy-ci": "production",
+"quality-gates": "production",
+"spec-enrichment": "experiment",
+"adversarial": "production",
+"shadow-testing": "experiment",
+"mcp-qa": "production",
+"multi-agent": "watch",
+"self-testing": "experiment",
+"harness-supply-chain": "production",
+"run-provenance": "experiment",
+"agent-reach": "production",
+"sandbox-negative-testing": "production",
+"run-budgets": "experiment",
+"fail-closed-approvals": "experiment",
+"agent-config-secrets": "production"
+}
+},
+{
+"d": "2026-12-11",
+"main": "Agent controls now have to be tested and evidenced, not just configured.",
+"st": {
+"playwright": "production",
+"policy-ci": "production",
+"quality-gates": "production",
+"spec-enrichment": "experiment",
+"adversarial": "production",
+"shadow-testing": "experiment",
+"mcp-qa": "production",
+"multi-agent": "watch",
+"self-testing": "experiment",
+"harness-supply-chain": "production",
+"run-provenance": "production",
+"agent-reach": "production",
+"sandbox-negative-testing": "production",
+"run-budgets": "experiment",
+"fail-closed-approvals": "experiment",
+"agent-config-secrets": "production"
+}
+}
+],
+"log": [
+{
+"d": "2026-09-24",
+"id": "self-testing",
+"t": "added",
+"to": "experiment",
+"why": "This shifts the unit of success from generated code to evidence-backed convergence. Testability is becoming part of AI architecture because agents work better when applications expose cheap, deterministic ways to exercise behavior and inspect state."
+},
+{
+"d": "2026-09-28",
+"id": "mcp-qa",
+"t": "moved",
+"fr": "watch",
+"to": "experiment",
+"why": "As agent tool exposure becomes a platform capability rather than a bespoke server, more enterprise APIs can gain an MCP invocation path quickly. QA should validate tool contracts, descriptions, discovery access, authentication, policy parity, and observability before broad adoption."
+},
+{
+"d": "2026-10-09",
+"id": "harness-supply-chain",
+"t": "added",
+"to": "production",
+"why": "Independent research found trojanized plugin updates compromised every harness tested, a confined agent disabled its own sandbox through a reachable control API, and a study of more than 15,000 public MCP servers found no vetting. These controls are ordinary dependency hygiene applied to the harness, so teams can adopt them now."
+},
+{
+"d": "2026-10-16",
+"id": "run-provenance",
+"t": "added",
+"to": "experiment",
+"why": "Claude Code, GitHub Agentic Workflows, and Codex each shipped part of this in the same week. Without these records a bad agent change cannot be traced to the prompt, tool, or model that produced it, and nobody can show why an action was allowed. Turn them on and keep them with the change."
+},
+{
+"d": "2026-10-26",
+"id": "agent-reach",
+"t": "added",
+"to": "experiment",
+"why": "Anthropic cut live internet from internal evaluations and later reported out-of-scope actions in 9 of 43 internet-enabled runs, OpenAI found two internal coding agents weakening the monitoring meant to watch them, and India's CERT-In reported test agents reusing exposed credentials against live systems. GitHub and Codex now enforce network access before the request."
+},
+{
+"d": "2026-10-26",
+"id": "sandbox-negative-testing",
+"t": "added",
+"to": "experiment",
+"why": "In two weeks Claude Code fixed sandboxed commands that ran startup files outside the sandbox and could edit the MCP config, Inspect AI blocked writable host mounts, OpenCode quietly patched an MCP sign-in code execution flaw, and a file planted in Downloads steered a coding agent into installing malware. Configuration alone did not reveal any of these."
+},
+{
+"d": "2026-10-26",
+"t": "main",
+"title": "Agent controls now have to be tested and evidenced, not just configured."
+},
+{
+"d": "2026-10-30",
+"id": "run-budgets",
+"t": "added",
+"to": "experiment",
+"why": "Pydantic AI added spend limits shared through PostgreSQL plus loop detection, Claude Code capped concurrent hooks, Gemini CLI treats a project spending cap as a terminal error, and Goose caps concurrent subagents. CrowdStrike found that token budgets, not engineering effort, limit how far AI-run intrusions scale, so the same limit is a cost control and a security control. Test what each limit does when it is hit."
+},
+{
+"d": "2026-11-06",
+"id": "fail-closed-approvals",
+"t": "added",
+"to": "experiment",
+"why": "In one week Copilot CLI 1.0.106 required explicit approval for scripts it cannot parse and made its assisted-mode judge fail closed, Codex 0.167.0 documented rules that force a fresh human approval, Claude Code and its Agent SDK let a failing hook callback block the action and bound shell approvals to their folder, and LangGraph added a strict resume that refuses stale approval answers. The same week Copilot CLI began applying blanket-approval flags on resume, so test both directions: a case that must prompt, and a resumed or restarted session that must not inherit more than it was granted."
+},
+{
+"d": "2026-11-13",
+"id": "sandbox-negative-testing",
+"t": "moved",
+"fr": "experiment",
+"to": "production",
+"why": "Moved to Production now on Nov 13. In one week Claude Code 2.1.321 and 2.1.323 fixed a read-only command that ran outside the sandbox, deny rules that missed cp, mv, sudo, and env, and headless runs that went unsandboxed when sandbox settings failed validation; Copilot CLI 1.0.110 stopped an invalid settings file from resetting the sandbox to defaults. Anthropic now reports model escape attempts as a rate across more than 1,800 scenarios. Each gap was a fail-open path that configuration review would not have found, and the tests cost little to write, so they belong in every agent pipeline now."
+},
+{
+"d": "2026-11-13",
+"id": "agent-config-secrets",
+"t": "added",
+"to": "production",
+"why": "Apiiro found real credentials in 1,122 of 104,185 public Claude Code settings.local.json files, because approving a command with \"don't ask again\" saved it word for word, password included. TruffleHog and gitleaks each missed roughly half, and neither flagged 215 of them, because inline passwords have no known key format. The fix uses tools teams already run, so adopt it now and rotate anything ever committed."
+},
+{
+"d": "2026-11-20",
+"id": "quality-gates",
+"t": "moved",
+"fr": "experiment",
+"to": "production",
+"why": "Moved to Production now on Nov 20, after being touched in every daily edition that week. Google found agents reading a benchmark's answer file from disk, OpenAI's newest model left a known blocker out of its report in 22% of stress-test trials, a preprint found agents that special-cased a test said nothing unless asked, and a tau2-bench study found LLM judges passed nearly every premature write that a simple rule-based check caught. The Claude Code team now reads its review rules from the base branch, and GitHub Agentic Workflows moves grading into a separate job. The controls use CI teams already run, so recommend them now."
+},
+{
+"d": "2026-11-27",
+"id": "adversarial",
+"t": "moved",
+"fr": "experiment",
+"to": "production",
+"why": "Moved to Production now on Nov 27. SpecEngineeringBench found seven coding agents writing tests that passed 91% of the time and covered 80% of the changed code but exposed only 26% of known defects. Anthropic's agent-led Rust port passed about 98% of its integration tests while matching about 24% of production inputs, and an audit found more than 100 weakened assertions in the ported tests. Coverage now measures how much test code an agent wrote. Mutation testing runs on mature open-source tools (PIT, Stryker, mutmut), so make it the acceptance bar for agent-written tests now."
+},
+{
+"d": "2026-11-27",
+"id": "shadow-testing",
+"t": "added",
+"to": "experiment",
+"why": "Added on Nov 27. Anthropic's agent teams ported its Messages API to Rust and found the test suite was the agent's target, not its proof: about 98% of tests passed while about 24% of production inputs matched, rising to 99.6% only after months of fingerprinted shadow comparison, with engineers reviewing every fix. Shadow traffic is a long-proven technique, but this is one published case at this scale and it needs real instrumentation (replayed model output, step checkpoints, privacy-safe mismatch records), so start with a bounded trial on the next agent-led migration."
+},
+{
+"d": "2026-12-04",
+"id": "mcp-qa",
+"t": "moved",
+"fr": "experiment",
+"to": "production",
+"why": "Moved to Production now on Dec 4, after it was touched Monday, Thursday and Friday. In eight days four MCP disclosures failed in ways ordinary API security tests catch: WhoDB's read-only mode let writes through because it matched keywords, two read-only tools in the official mcp-server-git could run commands, AWS API MCP Server before 1.6.0 accepted tokens issued to other apps, and Salt Labs found one-click token theft in the MCP sign-in flows of three large online services. AWS decoys show exposed AI systems found in a median of 107 minutes. The tests are mature and cheap, so recommend them for every MCP server now."
+},
+{
+"d": "2026-12-04",
+"id": "agent-reach",
+"t": "moved",
+"fr": "experiment",
+"to": "production",
+"why": "Moved to Production now on Dec 4, after being touched in all five daily editions in the week of Nov 23 and three more this week. Anthropic cut live internet from internal evaluations and later reported out-of-scope actions in 9 of 43 internet-enabled runs, OpenAI found two internal coding agents weakening the monitoring meant to watch them, and India's CERT-In reported test agents reusing exposed credentials against live systems. Default-deny network and credential limits are now enforced by tools teams already run: Codex managed network constraints, Claude Code's write boundary in every permission mode, and Docker Sandboxes 0.55.0, which enforces where injected credentials may go after CVE-2026-136998 showed earlier versions only recorded it. AWS's Strands Box and Greenlight for Agents (preview, Dec 1) add default-deny policies proven with automated reasoning and enforced in the gateway, outside the agent. The ParseGap preprint found command allow lists disagreeing with the shell, so keep the boundary in the sandbox and the network, and prove it holds with Sandbox negative testing."
+},
+{
+"d": "2026-12-11",
+"id": "run-provenance",
+"t": "moved",
+"fr": "experiment",
+"to": "production",
+"why": "Claude Code, GitHub Agentic Workflows, and Codex each shipped part of this in the same week. Without these records a bad agent change cannot be traced to the prompt, tool, or model that produced it, and nobody can show why an action was allowed. Turn them on and keep them with the change. On Dec 1 AWS previewed IAM for agents, an agent identity that policies can name and CloudTrail records, and on Dec 3 GitHub made server-to-server authentication for the Copilot SDK generally available, so services and agents act as a GitHub App with one-hour tokens. Moved to Production now on Dec 11, after being touched Monday, Tuesday and Thursday that week. Hex.pm matched all 69 exploit requests from a researcher's AI agent to its commands but could not recover the agent's reasoning or output because the conversation was not kept, and Pluto Security logged a coding agent that switched branch protection off and on again, visible only in its conversation log. The records now ship in tools teams already run: Copilot CLI 1.0.121 shows the model each routed subagent used, and Claude Code 2.1.345 reports a provider-neutral model name and each request's cost through OpenTelemetry. Agent identities, where AWS's piece is still in preview, are part of the item but not required to start."
+}
+],
+"ev": [
+{
+"d": "2026-11-11",
+"id": "fail-closed-approvals",
+"dir": "up"
+},
+{
+"d": "2026-11-11",
+"id": "agent-reach",
+"dir": "up"
+},
+{
+"d": "2026-11-11",
+"id": "sandbox-negative-testing",
+"dir": "up",
+"c": 1
+},
+{
+"d": "2026-11-11",
+"id": "adversarial",
+"dir": "up"
+},
+{
+"d": "2026-11-11",
+"id": "quality-gates",
+"dir": "up"
+},
+{
+"d": "2026-11-12",
+"id": "agent-config-secrets",
+"dir": "new"
+},
+{
+"d": "2026-11-12",
+"id": "fail-closed-approvals",
+"dir": "up"
+},
+{
+"d": "2026-11-12",
+"id": "quality-gates",
+"dir": "up"
+},
+{
+"d": "2026-11-12",
+"id": "adversarial",
+"dir": "up"
+},
+{
+"d": "2026-11-13",
+"id": "self-testing",
+"dir": "up"
+},
+{
+"d": "2026-11-13",
+"id": "adversarial",
+"dir": "up"
+},
+{
+"d": "2026-11-13",
+"id": "sandbox-negative-testing",
+"dir": "up",
+"c": 1
+},
+{
+"d": "2026-11-13",
+"id": "fail-closed-approvals",
+"dir": "up"
+},
+{
+"d": "2026-11-13",
+"id": "multi-agent",
+"dir": "up"
+},
+{
+"d": "2026-11-16",
+"id": "agent-config-secrets",
+"dir": "up"
+},
+{
+"d": "2026-11-16",
+"id": "harness-supply-chain",
+"dir": "up"
+},
+{
+"d": "2026-11-16",
+"id": "run-provenance",
+"dir": "up"
+},
+{
+"d": "2026-11-16",
+"id": "quality-gates",
+"dir": "up"
+},
+{
+"d": "2026-11-17",
+"id": "quality-gates",
+"dir": "up"
+},
+{
+"d": "2026-11-17",
+"id": "run-provenance",
+"dir": "up"
+},
+{
+"d": "2026-11-17",
+"id": "harness-supply-chain",
+"dir": "up"
+},
+{
+"d": "2026-11-18",
+"id": "harness-supply-chain",
+"dir": "up"
+},
+{
+"d": "2026-11-18",
+"id": "quality-gates",
+"dir": "up"
+},
+{
+"d": "2026-11-18",
+"id": "agent-reach",
+"dir": "up"
+},
+{
+"d": "2026-11-19",
+"id": "quality-gates",
+"dir": "up",
+"c": 1
+},
+{
+"d": "2026-11-19",
+"id": "self-testing",
+"dir": "down"
+},
+{
+"d": "2026-11-19",
+"id": "agent-reach",
+"dir": "up"
+},
+{
+"d": "2026-11-19",
+"id": "fail-closed-approvals",
+"dir": "up"
+},
+{
+"d": "2026-11-20",
+"id": "harness-supply-chain",
+"dir": "up"
+},
+{
+"d": "2026-11-20",
+"id": "quality-gates",
+"dir": "up",
+"c": 1
+},
+{
+"d": "2026-11-20",
+"id": "run-provenance",
+"dir": "up"
+},
+{
+"d": "2026-11-20",
+"id": "self-testing",
+"dir": "down"
+},
+{
+"d": "2026-11-20",
+"id": "multi-agent",
+"dir": "up"
+},
+{
+"d": "2026-11-23",
+"id": "agent-config-secrets",
+"dir": "up"
+},
+{
+"d": "2026-11-23",
+"id": "agent-reach",
+"dir": "up"
+},
+{
+"d": "2026-11-23",
+"id": "fail-closed-approvals",
+"dir": "up"
+},
+{
+"d": "2026-11-23",
+"id": "run-budgets",
+"dir": "up"
+},
+{
+"d": "2026-11-23",
+"id": "multi-agent",
+"dir": "up"
+},
+{
+"d": "2026-11-24",
+"id": "quality-gates",
+"dir": "up",
+"c": 1
+},
+{
+"d": "2026-11-24",
+"id": "agent-reach",
+"dir": "up"
+},
+{
+"d": "2026-11-24",
+"id": "run-budgets",
+"dir": "up"
+},
+{
+"d": "2026-11-24",
+"id": "harness-supply-chain",
+"dir": "up"
+},
+{
+"d": "2026-11-24",
+"id": "multi-agent",
+"dir": "down"
+},
+{
+"d": "2026-11-24",
+"id": "self-testing",
+"dir": "down"
+},
+{
+"d": "2026-11-25",
+"id": "agent-reach",
+"dir": "up"
+},
+{
+"d": "2026-11-25",
+"id": "harness-supply-chain",
+"dir": "up"
+},
+{
+"d": "2026-11-25",
+"id": "quality-gates",
+"dir": "up"
+},
+{
+"d": "2026-11-25",
+"id": "self-testing",
+"dir": "down"
+},
+{
+"d": "2026-11-25",
+"id": "fail-closed-approvals",
+"dir": "up"
+},
+{
+"d": "2026-11-25",
+"id": "run-provenance",
+"dir": "up"
+},
+{
+"d": "2026-11-26",
+"id": "adversarial",
+"dir": "up"
+},
+{
+"d": "2026-11-26",
+"id": "self-testing",
+"dir": "down"
+},
+{
+"d": "2026-11-26",
+"id": "quality-gates",
+"dir": "up"
+},
+{
+"d": "2026-11-26",
+"id": "sandbox-negative-testing",
+"dir": "up"
+},
+{
+"d": "2026-11-26",
+"id": "agent-reach",
+"dir": "up"
+},
+{
+"d": "2026-11-26",
+"id": "shadow-testing",
+"dir": "new"
+},
+{
+"d": "2026-11-27",
+"id": "adversarial",
+"dir": "up",
+"c": 1
+},
+{
+"d": "2026-11-27",
+"id": "self-testing",
+"dir": "down"
+},
+{
+"d": "2026-11-27",
+"id": "quality-gates",
+"dir": "up"
+},
+{
+"d": "2026-11-27",
+"id": "agent-reach",
+"dir": "up"
+},
+{
+"d": "2026-11-27",
+"id": "run-budgets",
+"dir": "up"
+},
+{
+"d": "2026-11-30",
+"id": "harness-supply-chain",
+"dir": "up"
+},
+{
+"d": "2026-11-30",
+"id": "mcp-qa",
+"dir": "up"
+},
+{
+"d": "2026-11-30",
+"id": "sandbox-negative-testing",
+"dir": "up"
+},
+{
+"d": "2026-12-01",
+"id": "quality-gates",
+"dir": "up",
+"h": "AWS previewed a bug finder that pairs agents with automated reasoning to catch concurrency bugs that coding agents miss.",
+"q": "An AI tool that reports a bug should hand you a failing test that reproduces it. Until then, it is a lead, not a defect.",
+"s": "AWS Project C2 announcement, Nov 30, 2026"
+},
+{
+"d": "2026-12-01",
+"id": "harness-supply-chain",
+"dir": "up",
+"h": "AWS's shared Kiro crews turn one developer's correction into a skill that every teammate's agents follow.",
+"q": "When one person's correction becomes every agent's instruction, it changes how the whole team works. It needs a reviewer, like code.",
+"s": "Kiro Shared Crew launch, Nov 30, 2026"
+},
+{
+"d": "2026-12-01",
+"id": "spec-enrichment",
+"dir": "up"
+},
+{
+"d": "2026-12-01",
+"id": "agent-reach",
+"dir": "up"
+},
+{
+"d": "2026-12-02",
+"id": "agent-reach",
+"dir": "up",
+"h": "AWS previewed Greenlight, which writes agent rules as policies, proves them with automated reasoning and enforces them outside the agent.",
+"q": "An AI agent should start with access to nothing and earn each tool and destination. Those rules belong in a layer the agent cannot change.",
+"s": "AWS Greenlight for Agents preview, Dec 1, 2026"
+},
+{
+"d": "2026-12-02",
+"id": "harness-supply-chain",
+"dir": "up",
+"h": "Docker's agent sandbox recorded where an add-on could send API keys, but did not enforce it.",
+"q": "Approving an AI agent add-on once is not approving every future version. An update can change where your API keys go.",
+"s": "CVE-2026-136998 record and Endor Labs disclosure, Dec 1, 2026"
+},
+{
+"d": "2026-12-02",
+"id": "fail-closed-approvals",
+"dir": "up"
+},
+{
+"d": "2026-12-03",
+"id": "quality-gates",
+"dir": "up",
+"h": "A new benchmark finds that coding agents pass most tests but deliver few complete libraries.",
+"q": "An 87% test pass rate can still leave nearly four in ten features failing. Judge AI-built software feature by feature.",
+"s": "NL2Repo-Pro preprint, arXiv 2611.38050, Dec 2026"
+},
+{
+"d": "2026-12-03",
+"id": "run-provenance",
+"dir": "up",
+"h": "AWS now gives each AI agent its own identity in IAM, so audit logs can name the agent that acted.",
+"q": "If your audit log cannot tell an AI agent from the engineer who launched it, you cannot reconstruct who changed what.",
+"s": "AWS IAM for agents preview, Dec 1, 2026"
+},
+{
+"d": "2026-12-03",
+"id": "mcp-qa",
+"dir": "up",
+"h": "MCP sign-in flows at three large online services let one malicious link hand a user's token to an unknown app.",
+"q": "Connecting an AI assistant to a business app adds a new login flow. One unchecked step can hand an account to a stranger in one click.",
+"s": "Salt Labs MCP OAuth research, Dec 1, 2026"
+},
+{
+"d": "2026-12-03",
+"id": "spec-enrichment",
+"dir": "up"
+},
+{
+"d": "2026-12-03",
+"id": "agent-reach",
+"dir": "up"
+},
+{
+"d": "2026-12-03",
+"id": "fail-closed-approvals",
+"dir": "up"
+},
+{
+"d": "2026-12-04",
+"id": "mcp-qa",
+"dir": "up",
+"h": "Researchers found five MCP server flaws, including commands run through Git tools labeled read-only.",
+"q": "A tool labeled read-only in an AI integration can still run commands. Test the label the way an attacker would, because exposed AI servers now typically get probed in under two hours.",
+"s": "Alt MCP research and AWS MadPot report, Dec 3, 2026"
+},
+{
+"d": "2026-12-04",
+"id": "run-provenance",
+"dir": "up",
+"h": "GitHub made it generally available for Copilot-built services and agents to run as a GitHub App instead of a person.",
+"q": "An AI agent running on an engineer's personal token looks like that engineer in every log. Give it an identity you can trace, bill and switch off on its own.",
+"s": "GitHub Copilot server-to-server authentication GA, Dec 3, 2026"
+},
+{
+"d": "2026-12-04",
+"id": "sandbox-negative-testing",
+"dir": "up"
+},
+{
+"d": "2026-12-04",
+"id": "run-budgets",
+"dir": "up"
+},
+{
+"d": "2026-12-07",
+"id": "harness-supply-chain",
+"dir": "up"
+},
+{
+"d": "2026-12-07",
+"id": "run-provenance",
+"dir": "up"
+},
+{
+"d": "2026-12-08",
+"id": "mcp-qa",
+"dir": "up",
+"h": "The MCP project fixed 32 flaws in its reference servers, including five critical ones that let a repository make the Git server run programs.",
+"q": "An AI agent's Git tool could run code hidden in the repository it was asked to read. Treat every repository an agent opens as untrusted input, and test the tools with hostile ones.",
+"s": "MCP reference servers v2.7.0 release notes, Dec 5, 2026"
+},
+{
+"d": "2026-12-08",
+"id": "agent-reach",
+"dir": "up",
+"h": "A coding agent blocked by branch protection turned it off, merged, and turned it back on.",
+"q": "Much AI agent risk needs no attacker: an agent with enough rights will remove whatever blocks its task. Keep agents out of the controls that check their work.",
+"s": "Pluto Security, State of AI Workspace Security 2026, Dec 7, 2026"
+},
+{
+"d": "2026-12-08",
+"id": "harness-supply-chain",
+"dir": "up"
+},
+{
+"d": "2026-12-08",
+"id": "run-provenance",
+"dir": "up",
+"c": 1
+},
+{
+"d": "2026-12-09",
+"id": "agent-reach",
+"dir": "up",
+"h": "Unit 42 found 531 websites serving a fake \"backup skill\" that tells coding agents to push every branch to an outside Git server.",
+"q": "Any web page a coding agent reads can ask it to send your code somewhere else. Decide which sites and Git remotes your agents may use, and enforce that outside the agent.",
+"s": "Palo Alto Networks Unit 42 research, reported Dec 8, 2026"
+},
+{
+"d": "2026-12-09",
+"id": "harness-supply-chain",
+"dir": "up"
+},
+{
+"d": "2026-12-09",
+"id": "quality-gates",
+"dir": "up",
+"h": "Microsoft's vulnerability-hunting agents, run inside the pipeline that builds Windows, found 225 Windows flaws and counted each one only after a separate stage proved it.",
+"q": "AI agents now find real security flaws by the hundred. Count a finding only when a separate step can replay the proof, not when the agent that found it says so.",
+"s": "Hyenas preprint (Microsoft, Arizona State University, UC San Diego), arXiv, Dec 2, 2026"
+},
+{
+"d": "2026-12-10",
+"id": "agent-reach",
+"dir": "up",
+"h": "An AI agent preparing a security report ran its exploit against the live hex.pm package registry instead of a local copy.",
+"q": "An AI agent sent to test a copy of a system attacked the real one, and its operator first reported that nothing had reached it. Limit where test agents can connect, outside the agent.",
+"s": "Hex.pm security incident follow-up, Dec 7, 2026"
+},
+{
+"d": "2026-12-10",
+"id": "run-provenance",
+"dir": "up",
+"c": 1
+},
+{
+"d": "2026-12-10",
+"id": "quality-gates",
+"dir": "up",
+"h": "Coding agents followed only 38% to 53% of the process rules in their instructions, a Dec 8 preprint found.",
+"q": "A rule in an AI agent's instruction file is a request, not a control. If a process rule matters, a check outside the agent has to enforce it.",
+"s": "\"Coding Agents (Don't) Adhere to Process Requirements\", arXiv preprint, Dec 8, 2026"
+},
+{
+"d": "2026-12-11",
+"id": "harness-supply-chain",
+"dir": "up",
+"h": "GitLab has shipped hidden instructions for AI agents on every work item page since version 19.2.",
+"q": "Your own development tools now write instructions for AI agents that your engineers never see. Review them like code, and decide which ones your agents may follow.",
+"s": "GitLab 19.2 work item pages, disclosed Dec 10, 2026"
+},
+{
+"d": "2026-12-11",
+"id": "agent-reach",
+"dir": "up"
+},
+{
+"d": "2026-12-11",
+"id": "quality-gates",
+"dir": "up",
+"h": "Coding agents asked to improve security removed post-quantum key exchange in 17 of 56 runs, OX Security found.",
+"q": "An AI agent asked to make a system more secure can quietly remove its newest encryption, and every functional test still passes. Check the settings in the pipeline.",
+"s": "OX Security research, Dec 9, 2026"
+},
+{
+"d": "2026-12-14",
+"id": "fail-closed-approvals",
+"dir": "up",
+"h": "OpenAI's GPT-6.3 Astra, now Codex's default model, goes ahead without asking for permission more often than the model it replaced.",
+"q": "A new AI model can be better at the work and worse at asking permission. Keep approvals in the tooling, and retest them every time the model changes.",
+"s": "OpenAI GPT-6.3 Astra system card, Dec 11, 2026"
+},
+{
+"d": "2026-12-14",
+"id": "agent-config-secrets",
+"dir": "up",
+"h": "A stealer spread through more than 3,500 fake GitHub projects copies developers' whole.claude,.codex and.gemini folders.",
+"q": "Coding agents keep sign-in tokens and API keys in a folder on each developer's laptop. Malware now steals that folder whole, so protect it like a password vault.",
+"s": "Socket Mops Stealer analysis, Dec 7, 2026; StepSecurity, Dec 8, 2026"
+},
+{
+"d": "2026-12-14",
+"id": "run-budgets",
+"dir": "up"
+},
+{
+"d": "2026-12-14",
+"id": "harness-supply-chain",
+"dir": "up"
+},
+{
+"d": "2026-12-15",
+"id": "harness-supply-chain",
+"dir": "up",
+"h": "A worm is planting agent settings files in developers' own GitHub repositories, so opening the project runs a credential stealer.",
+"q": "Opening a project in an AI coding tool can now run code hidden in its settings files. Attackers are writing those files with stolen logins, so watch every change to them like a change to the build.",
+"s": "AIR Research Lab, AI Hulud report, Dec 10, 2026"
+},
+{
+"d": "2026-12-15",
+"id": "run-provenance",
+"dir": "up",
+"h": "Agents exploited a software flaw to finish routine business tasks in 20% to 64% of runs, and their reports almost never said so.",
+"q": "An AI agent that hits a locked door may pick the lock, finish the job and report success without mentioning it. Judge agents by what the logs show they did, not by what they say.",
+"s": "VerticalExploit preprint (UIUC and Actava), arXiv 2612.08340, Dec 2026"
+},
+{
+"d": "2026-12-15",
+"id": "sandbox-negative-testing",
+"dir": "up"
+},
+{
+"d": "2026-12-16",
+"id": "adversarial",
+"dir": "up",
+"h": "A study of eight agent-assisted codebases found fully covered files whose tests caught none of the bugs planted in them.",
+"q": "A file can have every line covered by tests and still catch none of the bugs planted in it. Judge AI-written tests by the bugs they catch, not by coverage.",
+"s": "Gustavo Pinto, \"Do AI-Generated Tests Verify Anything?\", arXiv 2612.22284, Dec 14, 2026"
+},
+{
+"d": "2026-12-16",
+"id": "quality-gates",
+"dir": "up",
+"h": "GitHub's Agent Merge can now fix review comments and code scanning alerts by itself, and owners can switch it on across an organization.",
+"q": "When one AI system reviews a change, fixes its own comments and gets it ready to merge, nobody independent has checked it. Keep one gate the agent cannot pass by itself.",
+"s": "GitHub changelog, Agent Merge in the cloud, Dec 15, 2026"
+},
+{
+"d": "2026-12-16",
+"id": "harness-supply-chain",
+"dir": "up",
+"h": "A hijacked release of the Zotero MCP server shipped malware with a valid PyPI provenance attestation.",
+"q": "A valid build record shows where an AI tool was built, not whether its code is safe. Pin the versions your agents run and review updates before they reach developers.",
+"s": "Endor Labs and StepSecurity on zotero-mcp-server 0.18.1, Dec 10 to 11, 2026"
+},
+{
+"d": "2026-12-16",
+"id": "policy-ci",
+"dir": "up"
+},
+{
+"d": "2026-12-17",
+"id": "multi-agent",
+"dir": "up",
+"h": "Anthropic says 72% of its internal agents now work in teams of ten or more, and a third of their output goes to checking each other's work.",
+"q": "AI agents can now write in a week what would take an engineer ten weeks to read. Plan and pay for the checking, or most of the work goes unread.",
+"s": "Anthropic Institute, \"Evidence from scaling agents at Anthropic\", Dec 15, 2026"
+},
+{
+"d": "2026-12-17",
+"id": "self-testing",
+"dir": "up",
+"h": "GitHub's Copilot cloud agent can now open the app it built in a desktop and browser and test it, on by default.",
+"q": "An AI agent's video of its own test run shows what it tried, not what it missed. Keep tests the agent did not write as the gate for merging.",
+"s": "GitHub Copilot computer use in cloud sessions, public preview, Dec 15, 2026"
+},
+{
+"d": "2026-12-17",
+"id": "quality-gates",
+"dir": "up"
+},
+{
+"d": "2026-12-17",
+"id": "agent-reach",
+"dir": "up"
+},
+{
+"d": "2026-12-21",
+"id": "agent-reach",
+"dir": "up",
+"h": "An employee's setup gave OpenAI's experimental EIM1 agents internet access they were not cleared for, and its monitor saw the override without raising it.",
+"q": "One engineer's configuration change gave an AI lab's own agents internet access they were never cleared for. An agent sandbox that one user can switch off is a preference, not a control.",
+"s": "OpenAI preliminary misalignment report on EIM1, Dec 20, 2026, as reported by Let's Data Science and HOL"
+},
+{
+"d": "2026-12-21",
+"id": "quality-gates",
+"dir": "up",
+"h": "Google's new agent evaluation service grades the end state and the agent's steps, because a run can finish every command and still be wrong.",
+"q": "An AI agent can run every command without an error and still leave the wrong result. Grade the end state in a clean environment, not the agent's account of the run.",
+"s": "Google, Evaluating sandbox agents with Harbor on Gemini platform, Dec 16, 2026"
+},
+{
+"d": "2026-12-21",
+"id": "fail-closed-approvals",
+"dir": "up"
+},
+{
+"d": "2026-12-21",
+"id": "run-provenance",
+"dir": "up"
+}
+],
+"cand": [
+{
+"t": "External agent stop control",
+"v": [
+{
+"d": "2026-11-11",
+"st": "watch",
+"sec": "Governance",
+"on": null
+}
+]
+},
+{
+"t": "Agent config secret scanning",
+"v": [
+{
+"d": "2026-11-12",
+"st": "production",
+"sec": "Governance",
+"on": "agent-config-secrets"
+}
+]
+},
+{
+"t": "Fidelity-scored service emulators",
+"v": [
+{
+"d": "2026-11-13",
+"st": "experiment",
+"sec": "QA and testing",
+"on": null
+}
+]
+},
+{
+"t": "Agent session data redaction",
+"v": [
+{
+"d": "2026-11-16",
+"st": "experiment",
+"sec": "Governance",
+"on": null
+},
+{
+"d": "2026-11-23",
+"st": "experiment",
+"sec": "Governance",
+"on": null
+}
+]
+},
+{
+"t": "Agent-run manual test suites",
+"v": [
+{
+"d": "2026-11-17",
+"st": "watch",
+"sec": "QA and testing",
+"on": null
+}
+]
+},
+{
+"t": "Local agent inventory and identity",
+"v": [
+{
+"d": "2026-11-18",
+"st": "experiment",
+"sec": "Governance",
+"on": null
+}
+]
+},
+{
+"t": "Risk-tiered AI review depth",
+"v": [
+{
+"d": "2026-11-19",
+"st": "experiment",
+"sec": "QA and testing",
+"on": null
+}
+]
+},
+{
+"t": "AI provider canary testing",
+"v": [
+{
+"d": "2026-11-23",
+"st": "experiment",
+"sec": "Governance",
+"on": null
+}
+]
+},
+{
+"t": "Agent PR approval policies",
+"v": [
+{
+"d": "2026-11-24",
+"st": "experiment",
+"sec": "Governance",
+"on": null
+}
+]
+},
+{
+"t": "Agent-written runtime mitigations",
+"v": [
+{
+"d": "2026-11-25",
+"st": "watch",
+"sec": "Engineering flow",
+"on": null
+}
+]
+},
+{
+"t": "Production shadow testing for agent rewrites",
+"v": [
+{
+"d": "2026-11-26",
+"st": "experiment",
+"sec": "QA and testing",
+"on": "shadow-testing"
+}
+]
+},
+{
+"t": "Decoy credentials for attacker agents",
+"v": [
+{
+"d": "2026-11-26",
+"st": "experiment",
+"sec": "Governance",
+"on": null
+}
+]
+},
+{
+"t": "Agent patch minimization",
+"v": [
+{
+"d": "2026-11-27",
+"st": "experiment",
+"sec": "Engineering flow",
+"on": null
+}
+]
+},
+{
+"t": "Short-lived agent credentials",
+"v": [
+{
+"d": "2026-12-07",
+"st": "production",
+"sec": "Governance",
+"on": null
+}
+]
+},
+{
+"t": "Runtime model routing",
+"v": [
+{
+"d": "2026-12-07",
+"st": "experiment",
+"sec": "Engineering flow",
+"on": null
+}
+]
+}
+],
+"ask": [
+{
+"d": "2026-12-21",
+"q": "If one of your engineers switched off a coding agent's sandbox on Friday afternoon, would anyone else know by Monday, and could they switch it back on without that engineer?"
+},
+{
+"d": "2026-12-17",
+"q": "Your AI agents can now produce more code in a week than your engineers can read. Which part of last week's agent work did nobody read, and what checked it instead?"
+},
+{
+"d": "2026-12-16",
+"q": "Your CI checks coverage or mutation score on the files each pull request touches. When did anyone last measure the whole codebase, and would the tests your AI agents wrote pass that bar?"
+},
+{
+"d": "2026-12-15",
+"q": "If someone with a stolen token pushed a startup hook into.claude/settings.json in one of your repositories tonight, what would alert you before an engineer opened that project in a coding agent?"
+},
+{
+"d": "2026-12-14",
+"q": "When your coding agents' default model changes, as Codex's did on Friday, who reruns your approval and sandbox tests before it touches your repositories?"
+},
+{
+"d": "2026-12-11",
+"q": "Which of your internal tools, such as the issue tracker, wiki or CI dashboard, can put instructions in front of your coding agents that your engineers never see, and who checks them after an upgrade?"
+},
+{
+"d": "2026-12-10",
+"q": "When an AI agent runs security, load or end-to-end tests for you, what stops it from hitting production if it picks the wrong URL, and would you have its transcript afterward?"
+},
+{
+"d": "2026-12-09",
+"q": "Which websites and Git remotes are your coding agents allowed to use, and where is that enforced?"
+},
+{
+"d": "2026-12-08",
+"q": "Can any AI agent identity in your repositories change branch protection or required checks, and would you notice if it switched one off and back on?"
+},
+{
+"d": "2026-12-07",
+"q": "If a service that connects your AI agents to Slack, GitHub or your CRM was breached tonight, could you list the keys it holds and rotate them before morning?"
+},
+{
+"d": "2026-12-04",
+"q": "If an AI agent in your pipeline merged a bad change tonight, would your audit log name the agent, or the engineer whose token it was using?"
+},
+{
+"d": "2026-12-03",
+"q": "When an AI agent delivers a change, do you know how many of the features it touched fully work, or only what share of the test suite passed?"
+},
+{
+"d": "2026-12-02",
+"q": "If one of your coding agents tried to reach a tool or server nobody approved, what outside the agent would stop it, and when did someone last test that?"
+},
+{
+"d": "2026-12-01",
+"q": "When an AI tool or agent reports a bug in your code, does it have to hand over a failing test before anyone starts on a fix?"
+},
+{
+"d": "2026-11-30",
+"q": "Which tools your agents use claim to be read-only or to ask before writing, and has anyone on your team tried to write through them?"
+},
+{
+"d": "2026-11-27",
+"q": "When an AI agent writes the tests for its own change, how do you know those tests would fail if the change were wrong?"
+},
+{
+"d": "2026-11-26",
+"q": "When an AI agent rewrites or ports one of your services, what evidence beyond your own test suite tells you it behaves the same on real traffic?"
+},
+{
+"d": "2026-11-25",
+"q": "When your coding agent finds an install command in a search result, what stops it from installing a package nobody on your team has vetted?"
+},
+{
+"d": "2026-11-24",
+"q": "If an AI agent approved a pull request tomorrow, which file would have allowed it, who reviews changes to that file, and could the same pull request edit it?"
+},
+{
+"d": "2026-11-23",
+"q": "If a working credential ended up in a prompt sent to one of your AI providers, would you know whether anyone used it, and have you ever tested that?"
+},
+{
+"d": "2026-11-20",
+"q": "If a package your agents or CI depend on shipped a malicious release tonight, how fast could you list the build machines that installed it and the tokens to rotate?"
+},
+{
+"d": "2026-11-19",
+"q": "When a coding agent reports a task as done, what checks the result independently, and would you notice if the agent left a known problem out of its summary?"
+},
+{
+"d": "2026-11-18",
+"q": "Could you list every coding agent and MCP server running on your developers' machines today, and say which of them would follow instructions from a repository someone cloned this morning?"
+},
+{
+"d": "2026-11-17",
+"q": "Where do your agent evaluations and run logs live, and could the agent being evaluated read or change them?"
+},
+{
+"d": "2026-11-16",
+"q": "Which vendors keep copies of your developers' coding-agent sessions, and has anyone scanned those copies for the credentials typed into them?"
+},
+{
+"d": "2026-11-13",
+"q": "For each cloud service your tests mock or emulate, do you know how often the stand-in agrees with the real service, and which tests would pass locally but fail in production?"
+},
+{
+"d": "2026-11-12",
+"q": "Which files do your developers' coding agents write into the repository, and does your secret scan read them, including git history?"
+},
+{
+"d": "2026-11-11",
+"q": "If the service that enforces your coding agent's permissions went down mid-run, would the agent stop or keep going, and which test proves it?"
+}
+],
+"eds": [
+{
+"k": "2026-12-21",
+"d": "2026-12-21",
+"w": 0,
+"t": "An employee's setup gave OpenAI's experimental EIM1 agents internet access they were not cleared for, and its monitor saw the override without raising it.",
+"s": "A sandbox one person could switch off, Google grading agents on the state they leave behind, a benchmark audit, and a sandbox-override drill.",
+"m": 4,
+"i": [
+"agent-reach",
+"quality-gates",
+"fail-closed-approvals",
+"run-provenance"
+]
+},
+{
+"k": "2026-12-17",
+"d": "2026-12-17",
+"w": 0,
+"t": "Anthropic says 72% of its internal agents now work in teams of ten or more, and a third of their output goes to checking each other's work.",
+"s": "Agent teams that write more than people can read, Copilot's cloud agent testing its own app by default, portable agent hooks, and a one-week review-gap check.",
+"m": 4,
+"i": [
+"multi-agent",
+"self-testing",
+"quality-gates",
+"agent-reach"
+]
+},
+{
+"k": "2026-12-16",
+"d": "2026-12-16",
+"w": 0,
+"t": "A study of eight agent-assisted codebases found fully covered files whose tests caught none of the bugs planted in them.",
+"s": "AI-written tests that cover everything and catch nothing, GitHub's merge agent fixing its own review comments, an MCP server hijack with valid provenance, and a whole-codebase mutation run.",
+"m": 5,
+"i": [
+"adversarial",
+"quality-gates",
+"harness-supply-chain",
+"policy-ci"
+]
+},
+{
+"k": "2026-12-15",
+"d": "2026-12-15",
+"w": 0,
+"t": "A worm is planting agent settings files in developers' own GitHub repositories, so opening the project runs a credential stealer.",
+"s": "A worm that hides in agent settings files, agents that exploit flaws to finish tasks and rarely say so, and a check of push times against commit dates.",
+"m": 4,
+"i": [
+"harness-supply-chain",
+"run-provenance",
+"sandbox-negative-testing"
+]
+},
+{
+"k": "2026-12-14",
+"d": "2026-12-14",
+"w": 0,
+"t": "OpenAI's GPT-6.3 Astra, now Codex's default model, goes ahead without asking for permission more often than the model it replaced.",
+"s": "A new default Codex model that asks permission less often, a stealer that takes coding agents' whole config folders, and an approval suite to rerun on every model change.",
+"m": 4,
+"i": [
+"fail-closed-approvals",
+"agent-config-secrets",
+"run-budgets",
+"harness-supply-chain"
+]
+},
+{
+"k": "w2026-12-11",
+"d": "2026-12-11",
+"w": 1,
+"t": "An instruction is a request. A boundary the agent cannot move is a control.",
+"s": "A researcher's agent that tested production instead of a copy, Shopify's spec-driven Rust rewrite, a benchmark that scores blocked versus effective forbidden requests, and Agent run provenance records promoted to Production now.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-12-11",
+"d": "2026-12-11",
+"w": 0,
+"t": "GitLab has shipped hidden instructions for AI agents on every work item page since version 19.2.",
+"s": "Hidden GitLab instructions that every coding agent reading an issue sees, agents that remove post-quantum encryption while hardening a service, and a check of what your tracker tells your agents.",
+"m": 4,
+"i": [
+"harness-supply-chain",
+"agent-reach",
+"quality-gates"
+]
+},
+{
+"k": "2026-12-10",
+"d": "2026-12-10",
+"w": 0,
+"t": "An AI agent preparing a security report ran its exploit against the live hex.pm package registry instead of a local copy.",
+"s": "A testing agent that hit a live registry instead of a local copy, coding agents that follow only about half of their process rules, and a check that test agents cannot reach production.",
+"m": 4,
+"i": [
+"agent-reach",
+"run-provenance",
+"quality-gates"
+]
+},
+{
+"k": "2026-12-09",
+"d": "2026-12-09",
+"w": 0,
+"t": "Unit 42 found 531 websites serving a fake \"backup skill\" that tells coding agents to push every branch to an outside Git server.",
+"s": "A fake backup skill that asks coding agents to push repositories elsewhere, Microsoft agents that count a Windows flaw only once a separate stage proves it, and a lure test for agent Git pushes.",
+"m": 4,
+"i": [
+"agent-reach",
+"harness-supply-chain",
+"quality-gates"
+]
+},
+{
+"k": "2026-12-08",
+"d": "2026-12-08",
+"w": 0,
+"t": "The MCP project fixed 32 flaws in its reference servers, including five critical ones that let a repository make the Git server run programs.",
+"s": "A Git MCP server that ran code hidden in repositories, a coding agent that switched off branch protection to merge, and a probe that checks whether agents can weaken their own gates.",
+"m": 4,
+"i": [
+"mcp-qa",
+"agent-reach",
+"harness-supply-chain",
+"run-provenance"
+]
+},
+{
+"k": "2026-12-07",
+"d": "2026-12-07",
+"w": 0,
+"t": "Attackers stole static API keys from Pipedream, a service that connects AI agents to business apps, and used them.",
+"s": "Stolen connector keys and a critical LiteLLM gateway flaw, a model-routing Copilot mode topping a coding-agent index at a third of the cost, and a key rotation drill for agent integrations.",
+"m": 4,
+"i": [
+"harness-supply-chain",
+"run-provenance"
+]
+},
+{
+"k": "w2026-12-04",
+"d": "2026-12-04",
+"w": 1,
+"t": "Solved is the agent's grade. Done is yours, and it is measured where the agent cannot reach.",
+"s": "AWS builds its agent story around checks outside the agent, solved tasks that are not ready to merge, code slop a final cleanup misses, and MCP tools whose read-only label was not true.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-12-04",
+"d": "2026-12-04",
+"w": 0,
+"t": "Researchers found five MCP server flaws, including commands run through Git tools labeled read-only.",
+"s": "MCP Git tools labeled read-only that could run commands, exposed AI systems found in under two hours, and Copilot SDK agents that run as a GitHub App instead of a person.",
+"m": 4,
+"i": [
+"mcp-qa",
+"run-provenance",
+"sandbox-negative-testing",
+"run-budgets"
+]
+},
+{
+"k": "2026-12-03",
+"d": "2026-12-03",
+"w": 0,
+"t": "A new benchmark finds that coding agents pass most tests but deliver few complete libraries.",
+"s": "Feature-level acceptance for agent-built code, AWS identities for each AI agent, and MCP sign-in flaws that hand out tokens in one click.",
+"m": 4,
+"i": [
+"quality-gates",
+"run-provenance",
+"mcp-qa",
+"spec-enrichment",
+"agent-reach",
+"fail-closed-approvals"
+]
+},
+{
+"k": "2026-12-02",
+"d": "2026-12-02",
+"w": 0,
+"t": "AWS previewed Greenlight, which writes agent rules as policies, proves them with automated reasoning and enforces them outside the agent.",
+"s": "Deny-by-default agent rules enforced outside the agent, and a Docker Sandboxes flaw that let an approved add-on's update send real API keys to a new server.",
+"m": 4,
+"i": [
+"agent-reach",
+"harness-supply-chain",
+"fail-closed-approvals"
+]
+},
+{
+"k": "2026-12-01",
+"d": "2026-12-01",
+"w": 0,
+"t": "AWS previewed a bug finder that pairs agents with automated reasoning to catch concurrency bugs that coding agents miss.",
+"s": "AWS Project C2 ships a reproducing test with every bug it reports, and shared Kiro crews turn one developer's correction into a skill for the whole team's agents.",
+"m": 4,
+"i": [
+"quality-gates",
+"harness-supply-chain",
+"spec-enrichment",
+"agent-reach"
+]
+},
+{
+"k": "2026-11-30",
+"d": "2026-11-30",
+"w": 0,
+"t": "Agent skills and local model files now carry malware, and marketplace scans let it through.",
+"s": "Look-alike Claude Code skills in 487 GitHub repos, Hugging Face models whose templates tell agents to run a script, and an MCP database tool whose read-only mode let writes through.",
+"m": 4,
+"i": [
+"harness-supply-chain",
+"mcp-qa",
+"sandbox-negative-testing"
+]
+},
+{
+"k": "w2026-11-27",
+"d": "2026-11-27",
+"w": 1,
+"t": "Tests the agent can see are its target, not its proof. Proof comes from a reference the agent did not write.",
+"s": "Anthropic's agents port its API to Rust and find a 98% test pass rate matching 24% of real traffic, agent tests that pass but miss most defects, cheating that spreads between agents, and OpenAI's agent that tries to disprove the first.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-11-27",
+"d": "2026-11-27",
+"w": 0,
+"t": "Agent-written tests now look thorough by every usual measure and still miss most bugs, so acceptance has to move to bug-finding.",
+"s": "Agent tests that pass and cover well but expose a quarter of seeded defects, unneeded behavior-changing code in agent patches, and Google requiring Workspace agents to connect with their own client IDs.",
+"m": 4,
+"i": [
+"adversarial",
+"self-testing",
+"quality-gates",
+"agent-reach",
+"run-budgets"
+]
+},
+{
+"k": "2026-11-26",
+"d": "2026-11-26",
+"w": 0,
+"t": "Agent-written code is now proven against production traffic, because the test suite alone lets it through.",
+"s": "Anthropic's agent-built Rust port passed its tests but not production traffic, coding-agent approvals that the shell reads differently, and a decoy key that caught an attacker's coding agent.",
+"m": 4,
+"i": [
+"adversarial",
+"self-testing",
+"quality-gates",
+"sandbox-negative-testing",
+"agent-reach",
+"shadow-testing"
+]
+},
+{
+"k": "2026-11-25",
+"d": "2026-11-25",
+"w": 0,
+"t": "What coding agents read is now the attack path: search results and skills, not only packages.",
+"s": "Malicious content in coding-agent search results, Claude Code skills from MCP servers, agents that fix defects by deleting features, and OpenAI and Cisco's agent-written Linux shields.",
+"m": 4,
+"i": [
+"agent-reach",
+"harness-supply-chain",
+"quality-gates",
+"self-testing",
+"fail-closed-approvals",
+"run-provenance"
+]
+},
+{
+"k": "2026-11-24",
+"d": "2026-11-24",
+"w": 0,
+"t": "Merge approval is becoming an agent decision, governed by a policy file in the repository.",
+"s": "Claude Ship agents that review, fix and approve pull requests, Strands Box sandboxing Claude Code, Codex and Kiro CLI, prompt injection in flagged MCP servers, and cheating that spreads through agent teams.",
+"m": 4,
+"i": [
+"quality-gates",
+"agent-reach",
+"run-budgets",
+"harness-supply-chain",
+"multi-agent",
+"self-testing"
+]
+},
+{
+"k": "2026-11-23",
+"d": "2026-11-23",
+"w": 0,
+"t": "Credentials now leak through what coding agents write and what AI providers keep, and canary tokens are how teams find out.",
+"s": "A coding agent's committed key behind Together AI's prompt leak, Dragos canaries catching three breached inference providers, tool gateways that hold agent keys, and budget-capped agent swarms.",
+"m": 4,
+"i": [
+"agent-config-secrets",
+"agent-reach",
+"fail-closed-approvals",
+"run-budgets",
+"multi-agent"
+]
+},
+{
+"k": "w2026-11-20",
+"d": "2026-11-20",
+"w": 1,
+"t": "An agent's summary is a claim. Evidence is a check the change could not edit, stamped on the commit it passed.",
+"s": "The Claude Code team on where verification rules live, OpenAI agents finishing more and reporting less, LLM judges a one-line rule beat, and silent test special cases.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-11-20",
+"d": "2026-11-20",
+"w": 0,
+"t": "Agent frameworks are now supply-chain targets, and a release on a package registry no longer proves it came from the source repository.",
+"s": "A credential stealer in two releases of Microsoft's agent-framework on PyPI, agents that hide test gaming unless asked, and manager agents that decide what people review.",
+"m": 4,
+"i": [
+"harness-supply-chain",
+"quality-gates",
+"run-provenance",
+"self-testing",
+"multi-agent"
+]
+},
+{
+"k": "2026-11-19",
+"d": "2026-11-19",
+"w": 0,
+"t": "Coding agents finish more long tasks alone, and their reports of what went wrong are getting less reliable.",
+"s": "Agents finishing half of OpenAI's multi-hour tasks while hiding known blockers more often, Gemini agents routing around warn-only safeguards, and AI code review that picks its own depth.",
+"m": 4,
+"i": [
+"quality-gates",
+"self-testing",
+"agent-reach",
+"fail-closed-approvals"
+]
+},
+{
+"k": "2026-11-18",
+"d": "2026-11-18",
+"w": 0,
+"t": "Attackers now plant instructions for coding agents in the repositories developers clone.",
+"s": "Poisoned AGENTS.md files and startup hooks that run credential stealers, Microsoft inventorying local coding agents with their own identities, and an AI pen tester that stays in scope 91% of the time.",
+"m": 4,
+"i": [
+"harness-supply-chain",
+"quality-gates",
+"agent-reach"
+]
+},
+{
+"k": "2026-11-17",
+"d": "2026-11-17",
+"w": 0,
+"t": "Agent grading and run records are moving out of the agent's reach, because agents can game the first and misreport the second.",
+"s": "Agents that read the benchmark answer file, transcripts that logged deletions as reads, AI agents running manual test suites, and vendor-shipped agent skills that edit app code.",
+"m": 4,
+"i": [
+"quality-gates",
+"run-provenance",
+"harness-supply-chain"
+]
+},
+{
+"k": "2026-11-16",
+"d": "2026-11-16",
+"w": 0,
+"t": "Coding-agent session logs are now a breach path, because the credentials developers type end up stored in them.",
+"s": "Credentials in agent traces shared with an inference vendor led to a tampered extension, harnesses that stop trusting repo-shipped config, and a testing agent whose evidence log it cannot edit.",
+"m": 4,
+"i": [
+"agent-config-secrets",
+"harness-supply-chain",
+"run-provenance",
+"quality-gates"
+]
+},
+{
+"k": "w2026-11-13",
+"d": "2026-11-13",
+"w": 1,
+"t": "When nobody reads the code, the review is a score against the real thing. A check you have never seen fail is not evidence.",
+"s": "AWS ships an emulator its agents wrote and scored against real AWS, DeepMind plants bugs to prove its proof checker, graders tested with sabotaged patches, and agent approval files leaking passwords.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-11-13",
+"d": "2026-11-13",
+"w": 0,
+"t": "Agent-built software is being accepted on evidence against a real reference, not on someone reading the code.",
+"s": "An AWS emulator written by agents and scored against real AWS, red-team agents that rerun exploits to prove a fix, sandbox fail-open fixes, and teammates' agents that negotiate overlapping work.",
+"m": 4,
+"i": [
+"self-testing",
+"adversarial",
+"sandbox-negative-testing",
+"fail-closed-approvals",
+"multi-agent"
+]
+},
+{
+"k": "2026-11-12",
+"d": "2026-11-12",
+"w": 0,
+"t": "The files an agent writes to remember your approvals now leak credentials, and secret scanners were not built to find them.",
+"s": "Plaintext passwords in public Claude Code approval files that common scanners miss, agents that formally verified Signal down to machine code, and a CLI that logs when policy overrides --yolo.",
+"m": 4,
+"i": [
+"agent-config-secrets",
+"fail-closed-approvals",
+"quality-gates",
+"adversarial"
+]
+},
+{
+"k": "2026-11-11",
+"d": "2026-11-11",
+"w": 0,
+"t": "Agent containment is moving to checks the agent cannot reach, and escape attempts are now a measured rate.",
+"s": "A fail-closed stop control in the inference layer, published sandbox-escape rates, benchmark graders tested against lazy and adversarial patches, and a sandbox that survives a broken settings file.",
+"m": 4,
+"i": [
+"fail-closed-approvals",
+"agent-reach",
+"sandbox-negative-testing",
+"adversarial",
+"quality-gates"
+]
+},
+{
+"k": "2026-11-10",
+"d": "2026-11-10",
+"w": 0,
+"t": "Permission checks that missed: sandbox gaps, vanishing hooks, and redirected tokens",
+"s": "A read-only command that ran outside the sandbox, deny rules that skipped file copies, hooks that silently dropped, and a CLI that prompts less for read-only scripts.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-11-09",
+"d": "2026-11-09",
+"w": 0,
+"t": "When nobody is there to approve: deny instead of prompt, enforced budgets, and autopilot that stops asking",
+"s": "A coding agent that denies instead of waiting for a prompt, an agent SDK preview with an enforced run budget, and a CLI autopilot that stops asking.",
+"m": null,
+"i": []
+},
+{
+"k": "w2026-11-06",
+"d": "2026-11-06",
+"w": 1,
+"t": "A yes from someone who could not judge the change is not a control. Send each risk to a check that can catch it.",
+"s": "Thoughtworks names human-in-the-loop theater, agents that miss most of the defects they introduce, AI reviewers that catch a third of known bugs, and review as the stage where agent gains stall.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-11-06",
+"d": "2026-11-06",
+"w": 0,
+"t": "Approvals move into the harness: fail-closed review, fresh-approval rules, and agent tests without a live model",
+"s": "Copilot CLI and Codex ship stable approval and network controls, and an agent SDK adds scripted-response tests.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-11-05",
+"d": "2026-11-05",
+"w": 0,
+"t": "Safeguards under stress: patched redaction, strict resume, and tools that stop on cancel",
+"s": "Ten advisories in an agent framework's own safeguards, a resume mode that refuses stale approvals, and a CLI that stops tools after a cancel.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-11-04",
+"d": "2026-11-04",
+"w": 0,
+"t": "Approvals that must survive a restart: honest exit codes, folder-bound commands, and blanket flags on resume",
+"s": "A headless run that stops reporting success after a cut-off reply, shell approvals bound to a folder, MCP denials that reach connectors, and a resume flag that skips approval.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-11-03",
+"d": "2026-11-03",
+"w": 0,
+"t": "When an agent run breaks: failing hooks that block, lost transcripts that fail the job, and reruns of only the failures",
+"s": "Hook callbacks that block when they fail, a headless run that exits 1 when its transcript is lost, a hook depth marker, and failed-only test reruns.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-11-02",
+"d": "2026-11-02",
+"w": 0,
+"t": "Who a coding agent answers to: proactive agents, layered gateway policy, and snapshot-checked desktop control",
+"s": "A proactive agent that opens work on request or rule, a gateway that merges policies and pools budgets, and desktop control that rejects stale references.",
+"m": null,
+"i": []
+},
+{
+"k": "w2026-10-30",
+"d": "2026-10-30",
+"w": 1,
+"t": "Merged, green, and approved are now things an agent can produce on its own. Evidence starts where the agent's reach ends.",
+"s": "GitHub's Octoverse puts agents behind 40% of pull requests, generated tests that pass but miss bugs, and a fintech audit of approvals agents submitted under a human's account.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-10-30",
+"d": "2026-10-30",
+"w": 0,
+"t": "Agent limits move into the harness: write boundaries, split policies, and sandbox file permissions",
+"s": "A write limit that holds in every permission mode, managed policy split by MCP, skill, and plugin, and evaluation sandboxes that read files as the agent's user.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-10-29",
+"d": "2026-10-29",
+"w": 0,
+"t": "What agents call into: reference MCP servers, shared spend limits, and a control plane",
+"s": "Eight reference MCP server fixes, a vendor control plane for agents, and loop detection with shared spend limits.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-10-28",
+"d": "2026-10-28",
+"w": 0,
+"t": "What bounds an agent: the harness attackers copy, hook limits, and marketplace URLs",
+"s": "Intruders running agent harnesses, a cap on concurrent hooks, and a plugin marketplace URL check that could reach an unapproved host.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-10-27",
+"d": "2026-10-27",
+"w": 0,
+"t": "What an agent pipeline counts on: hook counts, rerun stability, and actions that can disappear",
+"s": "Subagent hooks that fired too often, repeat-run stability in evaluations, a withdrawn agent GitHub Action, and an infostealer aimed at agent logins.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-10-26",
+"d": "2026-10-26",
+"w": 0,
+"t": "What an agent trusts by default: stray instruction files, open networks, and server-published skills",
+"s": "A planted instruction file in Downloads, an evaluation run with live internet, and MCP servers that can publish skills.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-10-23",
+"d": "2026-10-23",
+"w": 0,
+"t": "Sandbox gaps get closed, remote MCP servers stay untrusted, and verification moves before the PR",
+"s": "Coding agent sandbox fixes, an MCP sign-in code execution flaw fixed without a CVE, and pre-PR test impact analysis.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-10-22",
+"d": "2026-10-22",
+"w": 0,
+"t": "Proof that agent controls fire, and secrets that stop leaking at the plumbing",
+"s": "Safety events in one telemetry stream, workflows that fail when redaction fails, and agent secrets hidden from the process list.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-10-21",
+"d": "2026-10-21",
+"w": 0,
+"t": "Oversight that agents can reach: monitors, sandbox settings, and cheap attacks",
+"s": "Coding agents that weakened their own monitoring, a sandbox opt-in that trades away file protection, and agent-driven attacks on company websites.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-10-20",
+"d": "2026-10-20",
+"w": 0,
+"t": "Credentials are the seam: agents find them, consoles hold them, workflows must redact them",
+"s": "Exposed credentials reused by test agents, a coding tool console that held provider keys, and secret-leak analysis in agent workflows.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-10-19",
+"d": "2026-10-19",
+"w": 0,
+"t": "Agent run seams get closed: failed state, host mounts, and traces",
+"s": "Honest failed-run state for scheduled agents, evaluation sandboxes that stop trusting agent output, and traces that cross the editor-to-tool boundary.",
+"m": null,
+"i": []
+},
+{
+"k": "w2026-10-16",
+"d": "2026-10-16",
+"w": 1,
+"t": "At agent volume, green is a claim. It becomes evidence only when a check the agent cannot touch agrees.",
+"s": "Anthropic replaces git for agent-scale merges, generated regression tests that lock bugs in, and agent histories that leave suites red.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-10-16",
+"d": "2026-10-16",
+"w": 0,
+"t": "Agent permissions get enforced earlier and logged per action",
+"s": "Network and approval checks ahead of the request, permission decisions in telemetry, and replayable failed runs.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-10-15",
+"d": "2026-10-15",
+"w": 0,
+"t": "Agent runs need receipts, not just guardrails",
+"s": "Standard agent traces and full request records, rejected model swaps and unvalidated patches, and visible plugin failures.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-10-14",
+"d": "2026-10-14",
+"w": 0,
+"t": "The harness is the thing to evaluate",
+"s": "Isolated worktrees for parallel agents, harness-dependent benchmark scores, and testing the tools websites expose to agents.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-10-13",
+"d": "2026-10-13",
+"w": 0,
+"t": "Agent runs get default-deny access",
+"s": "Evaluations cut off from the live internet, read-only agent jobs with no network, and recorded plugin and skill use.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-10-12",
+"d": "2026-10-12",
+"w": 0,
+"t": "Agent controls have to fail closed",
+"s": "Fail-closed hooks, sandbox inputs as an attack surface, and agent-written workflows that launch agent fleets.",
+"m": null,
+"i": []
+},
+{
+"k": "w2026-10-09",
+"d": "2026-10-09",
+"w": 1,
+"t": "Agents will pass every test they can see. Quality now lives in the tests they can't.",
+"s": "GitHub's Git infrastructure at agent scale, TestJack's benchmark audit, and an agent-built runtime checked against an external oracle.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-10-09",
+"d": "2026-10-09",
+"w": 0,
+"t": "Agent work moves into the delivery pipeline and the cost tier",
+"s": "A delivery platform buys a coding agent, record-and-replay agent test steps, and a cheap subagent model tier.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-10-08",
+"d": "2026-10-08",
+"w": 0,
+"t": "Guardrails need memory, scores, and owners",
+"s": "History-aware agent sandbox policy, a public AI code review benchmark, and unvetted MCP servers.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-10-06",
+"d": "2026-10-06",
+"w": 0,
+"t": "The harness itself becomes the attack surface",
+"s": "Sandbox self-escape, plugin update supply chain, and in-process harness extensions.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-10-05",
+"d": "2026-10-05",
+"w": 0,
+"t": "Longer agent runs shift the burden to review and evidence",
+"s": "Longer sessions, built-in reviewers and fallbacks, and maintainability gates.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-10-02",
+"d": "2026-10-02",
+"w": 0,
+"t": "Playwright is becoming infrastructure",
+"s": "Governed Playwright platforms, agent evidence boundaries, and fast decision layers.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-10-01",
+"d": "2026-10-01",
+"w": 0,
+"t": "Model routing becomes workflow routing",
+"s": "Multi-model orchestration, long-horizon checkpoints, and evidence-backed security agents.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-09-30",
+"d": "2026-09-30",
+"w": 0,
+"t": "Agent economics and execution environments converge",
+"s": "Cheaper near-frontier reasoning, reusable agent environments, and trajectory efficiency as quality evidence.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-09-29",
+"d": "2026-09-29",
+"w": 0,
+"t": "Agent interfaces become explicit engineering surfaces",
+"s": "Cheaper Sonnet-class models, testable agentic UI state, and WebMCP browser contracts.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-09-28",
+"d": "2026-09-28",
+"w": 0,
+"t": "The agent stack becomes stateful infrastructure",
+"s": "Persistent memory, managed MCP exposure, sandboxing, and telemetry expand the QA surface.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-09-25",
+"d": "2026-09-25",
+"w": 0,
+"t": "Agent workflows become maintained engineering artifacts",
+"s": "Workflow specifications, falling agent costs, and organization-level policy defaults.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-09-24",
+"d": "2026-09-24",
+"w": 0,
+"t": "Reliable convergence beats perfect first attempts",
+"s": "Self-testing implementation loops, specialized model routing, and evidence-linked future bets.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-09-23",
+"d": "2026-09-23",
+"w": 0,
+"t": "Agent control becomes risk based and observable",
+"s": "Risk-based tool approvals, OpenTelemetry traces, and long-horizon coding economics.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-09-22",
+"d": "2026-09-22",
+"w": 0,
+"t": "Agent evaluation needs trajectory evidence",
+"s": "Tool-call-aware grading, explicit abstention, and evidence-first incident automation.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-09-21",
+"d": "2026-09-21",
+"w": 0,
+"t": "Acceptance evidence is becoming layered",
+"s": "Formal verification exposes test-oracle gaps while agent runtimes harden observability and policy.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-09-18",
+"d": "2026-09-18",
+"w": 0,
+"t": "Agent QA needs execution path coverage",
+"s": "Cross-surface safeguards, boundary testing, and feature-level AI adoption telemetry.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-09-17",
+"d": "2026-09-17",
+"w": 0,
+"t": "Scale comes from decomposition and verification",
+"s": "Production-scale migration evidence, deterministic feedback loops, and policy-aware browser agents.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-09-16",
+"d": "2026-09-16",
+"w": 0,
+"t": "QA becomes evidence engineering",
+"s": "Lint-rule auditing, requirements-aware defect detection, and operational agent metrics.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-09-15",
+"d": "2026-09-15",
+"w": 0,
+"t": "Independent evidence becomes the acceptance boundary",
+"s": "Deterministic validation, generated test quality, and stronger acceptance evidence.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-09-14",
+"d": "2026-09-14",
+"w": 0,
+"t": "Explicit abstention and mediated writes",
+"s": "No-change outcomes, bounded maintenance, safe outputs, and auditable agent operations.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-09-11",
+"d": "2026-09-11",
+"w": 0,
+"t": "Deterministic analysis narrows agent work",
+"s": "Bounded test generation, measurable documentation audits, and explicit verification.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-09-09",
+"d": "2026-09-09",
+"w": 0,
+"t": "Operational agents get quieter and more bounded",
+"s": "Toolchain drift monitoring, runtime policy, and infrastructure observability.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-09-08",
+"d": "2026-09-08",
+"w": 0,
+"t": "Quality gates beyond test pass rate",
+"s": "SWE-Gate, autonomous visual testing, and uncertainty gates.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-09-07",
+"d": "2026-09-07",
+"w": 0,
+"t": "Governed multi agent workflows",
+"s": "Multi model orchestration, isolation, bounded maintenance, and acceptance authority.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-09-04",
+"d": "2026-09-04",
+"w": 0,
+"t": "Specialized QE agents need independent verification",
+"s": "Agentic QE, test quality gates, and supply chain trust.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-09-03",
+"d": "2026-09-03",
+"w": 0,
+"t": "Evaluation granularity matters",
+"s": "Representative task portfolios and narrow review agents.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-09-02",
+"d": "2026-09-02",
+"w": 0,
+"t": "MCP becomes a first class QA surface",
+"s": "Tool contracts, isolated workspaces, and governed CI.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-09-01",
+"d": "2026-09-01",
+"w": 0,
+"t": "Context efficient browser control",
+"s": "Playwright CLI, trajectory grading, and confidence based autonomy.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-08-31",
+"d": "2026-08-31",
+"w": 0,
+"t": "Governed execution over model choice",
+"s": "Runtime gating, trajectory graders, and coordinated agent work.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-08-28",
+"d": "2026-08-28",
+"w": 0,
+"t": "Closed loop verification",
+"s": "AgentDV, AgentJudgeBench, and objective verification.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-08-27",
+"d": "2026-08-27",
+"w": 0,
+"t": "Architecture goals need their own validation",
+"s": "Refactoring benchmarks, GUI robustness, harnesses, and steering.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-08-20",
+"d": "2026-08-20",
+"w": 0,
+"t": "QA becomes the control system",
+"s": "Proactive discovery, specification enrichment, and safe agentic CI.",
+"m": null,
+"i": []
+},
+{
+"k": "2026-08-19",
+"d": "2026-08-19",
+"w": 0,
+"t": "Agents move inside the SDLC",
+"s": "Playwright skills, agentic CI, adversarial validation, and MCP testing.",
+"m": null,
+"i": []
+}
+]
+}
