@@ -1,5 +1,5 @@
 {
-"latest": "2026-12-21",
+"latest": "2026-12-22",
 "board": "2026-12-11",
 "main": {
 "title": "Agent controls now have to be tested and evidenced, not just configured.",
@@ -1734,6 +1734,32 @@
 "d": "2026-12-21",
 "id": "run-provenance",
 "dir": "up"
+},
+{
+"d": "2026-12-22",
+"id": "shadow-testing",
+"dir": "up",
+"h": "An AI agent ported a simulator from a 110,000-line Fortran codebase, and its own tests missed wrong calculations.",
+"q": "An AI agent that rewrites your old system may also pick tests too easy to fail. Keep real results from the old system that the agent never sees.",
+"s": "Suzuki et al., Kyoto University, arXiv 2612.30539, Dec 18, 2026; Dovdon et al., arXiv 2612.22166, Dec 14, 2026"
+},
+{
+"d": "2026-12-22",
+"id": "run-provenance",
+"dir": "up",
+"h": "OpenAI quizzed its researchers on what their own agents had decided, and on the decisions that mattered most they were right about half the time.",
+"q": "People who run AI agents often cannot say what the agent decided for them. Get those decisions in writing before you approve the work.",
+"s": "OpenAI, \"Staying in the loop: Measuring human oversight of agent-mediated AI research\", Dec 18, 2026"
+},
+{
+"d": "2026-12-22",
+"id": "spec-enrichment",
+"dir": "up"
+},
+{
+"d": "2026-12-22",
+"id": "quality-gates",
+"dir": "up"
 }
 ],
 "cand": [
@@ -1911,6 +1937,10 @@
 ],
 "ask": [
 {
+"d": "2026-12-22",
+"q": "If an AI agent rewrote one of your oldest systems next quarter, which real results from the old one have you saved, so you could prove the new one gives the same answers?"
+},
+{
 "d": "2026-12-21",
 "q": "If one of your engineers switched off a coding agent's sandbox on Friday afternoon, would anyone else know by Monday, and could they switch it back on without that engineer?"
 },
@@ -2024,6 +2054,20 @@
 }
 ],
 "eds": [
+{
+"k": "2026-12-22",
+"d": "2026-12-22",
+"w": 0,
+"t": "An AI agent ported a simulator from a 110,000-line Fortran codebase, and its own tests missed wrong calculations.",
+"s": "Hidden old results that catch what an agent's own tests miss, OpenAI researchers unsure what their agents decided, and a prompt that finds untested conditions.",
+"m": 5,
+"i": [
+"shadow-testing",
+"run-provenance",
+"spec-enrichment",
+"quality-gates"
+]
+},
 {
 "k": "2026-12-21",
 "d": "2026-12-21",
