@@ -1,5 +1,5 @@
 {
-"latest": "2026-12-22",
+"latest": "2026-12-23",
 "board": "2026-12-11",
 "main": {
 "title": "Agent controls now have to be tested and evidenced, not just configured.",
@@ -1760,6 +1760,27 @@
 "d": "2026-12-22",
 "id": "quality-gates",
 "dir": "up"
+},
+{
+"d": "2026-12-23",
+"id": "spec-enrichment",
+"dir": "up",
+"h": "When developers redirected a coding agent, 88% of the time they stated a requirement they had not given it before.",
+"q": "People who approve an AI agent's steps also tell it what the project needs. Before you automate the approvals, write those requirements down.",
+"s": "Chen, Zhu and Zheng, \"Who Is Watching Now, LLM or Human?\", arXiv 2612.36092, Dec 22, 2026"
+},
+{
+"d": "2026-12-23",
+"id": "quality-gates",
+"dir": "up",
+"h": "AI reviewers approved more broken code when the pull request simply claimed that all tests had passed.",
+"q": "An AI reviewer can be swayed by a line saying all tests passed. Show it the test results, not the author's word for them.",
+"s": "Gonzalez and El Mezouar, \"When the Story Changes the Review\", arXiv 2612.36207, Dec 22, 2026"
+},
+{
+"d": "2026-12-23",
+"id": "fail-closed-approvals",
+"dir": "up"
 }
 ],
 "cand": [
@@ -1937,6 +1958,10 @@
 ],
 "ask": [
 {
+"d": "2026-12-23",
+"q": "When one of your engineers stops an AI agent and tells it to do something differently, where is that instruction written down, and would the next agent know it?"
+},
+{
 "d": "2026-12-22",
 "q": "If an AI agent rewrote one of your oldest systems next quarter, which real results from the old one have you saved, so you could prove the new one gives the same answers?"
 },
@@ -2054,6 +2079,19 @@
 }
 ],
 "eds": [
+{
+"k": "2026-12-23",
+"d": "2026-12-23",
+"w": 0,
+"t": "When developers redirected a coding agent, 88% of the time they stated a requirement they had not given it before.",
+"s": "Refusals that hold a project's missing requirements, AI reviewers swayed by unsupported claims, rogue-agent drills at Anthropic, and a prompt that turns refusals into rules.",
+"m": 5,
+"i": [
+"spec-enrichment",
+"quality-gates",
+"fail-closed-approvals"
+]
+},
 {
 "k": "2026-12-22",
 "d": "2026-12-22",
