@@ -1,5 +1,5 @@
 {
-"latest": "2026-12-23",
+"latest": "2026-12-24",
 "board": "2026-12-11",
 "main": {
 "title": "Agent controls now have to be tested and evidenced, not just configured.",
@@ -1781,6 +1781,22 @@
 "d": "2026-12-23",
 "id": "fail-closed-approvals",
 "dir": "up"
+},
+{
+"d": "2026-12-24",
+"id": "self-testing",
+"dir": "down",
+"h": "AI agents marked production tickets as done, but three times out of four the work did not hold up once the system kept running.",
+"q": "An AI agent can close the ticket, pass every health check and still break production at the next restart. Test what happens after the change, not only the change.",
+"s": "Arcfront, \"Production Engineering Benchmark\", arXiv 2612.37838, Dec 22, 2026"
+},
+{
+"d": "2026-12-24",
+"id": "quality-gates",
+"dir": "up",
+"h": "Anthropic now merges about a third of its app changes with no human review, and its revert rate fell by two thirds.",
+"q": "Decide which software changes need a person by looking at what broke last year. If your automated checks would have missed those failures, keep the person.",
+"s": "Mohamed Hegazy, \"Our PRs doubled every 45 days\", Anthropic, Dec 8, 2026"
 }
 ],
 "cand": [
@@ -1958,6 +1974,10 @@
 ],
 "ask": [
 {
+"d": "2026-12-24",
+"q": "When an AI agent closes a production ticket, who checks that the fix still works after the next restart, the next scheduled job or the next month end?"
+},
+{
 "d": "2026-12-23",
 "q": "When one of your engineers stops an AI agent and tells it to do something differently, where is that instruction written down, and would the next agent know it?"
 },
@@ -2079,6 +2099,18 @@
 }
 ],
 "eds": [
+{
+"k": "2026-12-24",
+"d": "2026-12-24",
+"w": 0,
+"t": "AI agents marked production tickets as done, but three times out of four the work did not hold up once the system kept running.",
+"s": "Fixes that break at the next restart, how Anthropic decides which changes skip human review, a model that merged without being asked, and a prompt that makes \"done\" survive a restart.",
+"m": 5,
+"i": [
+"self-testing",
+"quality-gates"
+]
+},
 {
 "k": "2026-12-23",
 "d": "2026-12-23",
