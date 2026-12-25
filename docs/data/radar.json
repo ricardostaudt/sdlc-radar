@@ -1,5 +1,5 @@
 {
-"latest": "2026-12-24",
+"latest": "2026-12-25",
 "board": "2026-12-25",
 "main": {
 "title": "Agent controls now have to be tested and evidenced, not just configured.",
@@ -1919,6 +1919,32 @@
 "h": "Anthropic now merges about a third of its app changes with no human review, and its revert rate fell by two thirds.",
 "q": "Decide which software changes need a person by looking at what broke last year. If your automated checks would have missed those failures, keep the person.",
 "s": "Mohamed Hegazy, \"Our PRs doubled every 45 days\", Anthropic, Dec 8, 2026"
+},
+{
+"d": "2026-12-25",
+"id": "spec-enrichment",
+"dir": "down",
+"h": "When a later change contradicted the spec an agent had built from, about seven times in ten nobody had corrected the spec.",
+"q": "AI agents build from the written requirements. If a test changes and the requirement does not, the next agent will build the old behavior.",
+"s": "Mehboob and Noller, \"Spec Decay in OpenSpec\", arXiv 2612.40537, Dec 24, 2026"
+},
+{
+"d": "2026-12-25",
+"id": "self-healing-review",
+"dir": "new"
+},
+{
+"d": "2026-12-25",
+"id": "multi-agent",
+"dir": "up",
+"h": "Google put 20 identical coding agents on one build, and they caught none of the 12 faults it had planted.",
+"q": "Adding more AI agents does not add more checking. Give a small team clear roles, and test the result with checks it has not seen.",
+"s": "Google Cloud, \"Designing Better Loops\", Dec 11, 2026"
+},
+{
+"d": "2026-12-25",
+"id": "quality-gates",
+"dir": "up"
 }
 ],
 "cand": [
@@ -2096,6 +2122,10 @@
 ],
 "ask": [
 {
+"d": "2026-12-25",
+"q": "When a test is changed to match new behavior, who updates the requirement, and would your next AI agent build from the old one or the new one?"
+},
+{
 "d": "2026-12-24",
 "q": "When an AI agent closes a production ticket, who checks that the fix still works after the next restart, the next scheduled job or the next month end?"
 },
@@ -2221,6 +2251,20 @@
 }
 ],
 "eds": [
+{
+"k": "2026-12-25",
+"d": "2026-12-25",
+"w": 0,
+"t": "When a later change contradicted the spec an agent had built from, about seven times in ten nobody had corrected the spec.",
+"s": "Specs that go stale after a test changes, self-healing tools that pick the wrong control, a small agent crew that beat 20 identical agents, and a prompt that finds outdated specs.",
+"m": 5,
+"i": [
+"spec-enrichment",
+"self-healing-review",
+"multi-agent",
+"quality-gates"
+]
+},
 {
 "k": "2026-12-24",
 "d": "2026-12-24",
