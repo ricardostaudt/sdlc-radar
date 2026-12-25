@@ -1,6 +1,6 @@
 {
 "latest": "2026-12-24",
-"board": "2026-12-11",
+"board": "2026-12-25",
 "main": {
 "title": "Agent controls now have to be tested and evidenced, not just configured.",
 "body": "The strongest implementations still separate agent reasoning, deterministic execution, independent verification, and privileged approval. The new requirement is proof that each boundary holds: what the agent can reach, what its controls blocked, and what every run actually did. QA is becoming the function that tests the harness itself."
@@ -12,7 +12,7 @@
 },
 {
 "title": "QA is moving earlier.",
-"body": "Specification quality increasingly determines agent quality."
+"body": "Specification quality increasingly determines agent quality, and a specification only helps while it is true: scenarios need to change in the same pull request as the tests that check them."
 },
 {
 "title": "Scale comes from decomposition.",
@@ -61,7 +61,9 @@
 "Which agent-change approvals could the approver genuinely judge, and which automated check owns the rest?",
 "Which files do your coding agents write into the repository, and does your secret scan read them, history included?",
 "For each merged agent change, can you say how it was verified, and could the change have edited the rules that judged it?",
-"If an agent's action were questioned tomorrow, could you produce its transcript and command output, and could the agent have reached production in the first place?"
+"If an agent's action were questioned tomorrow, could you produce its transcript and command output, and could the agent have reached production in the first place?",
+"When a test changes to match new behavior, who updates the requirement the next agent will build from?",
+"If the team uses self-healing tests, who reviews what was healed?"
 ],
 "items": [
 {
@@ -69,7 +71,7 @@
 "title": "Playwright CLI for agents",
 "sector": "engineering-flow",
 "summary": "Browser automation is becoming a native capability for coding and testing agents. Playwright CLI gives agents a compact, deterministic interface for inspection, test generation, execution, diagnosis, and repair without forcing every interaction through a large MCP tool surface.",
-"why": "This is a practical bridge between coding agents and mature browser automation. It also reinforces a broader pattern: use deterministic tools underneath the agent and reserve model reasoning for interpretation and decision making.",
+"why": "This is a practical bridge between coding agents and mature browser automation. It also reinforces a broader pattern: use deterministic tools underneath the agent and reserve model reasoning for interpretation and decision making. Reviewed on Dec 25 after 20 editions without a mention, and kept. The practice is in steady use rather than in the news: 39.1% of the people who work on testing in JetBrains' 2026 survey use Playwright, up from 18.9%, and the CLI shipped two releases in December.",
 "refs": [
 [
 "Playwright CLI repository",
@@ -78,6 +80,10 @@
 [
 "Playwright agent CLI docs",
 "https://playwright.dev/agent-cli/installation"
+],
+[
+"JetBrains: test automation frameworks survey (Dec 2026)",
+"https://blog.jetbrains.com/teamcity/2026/12/test-automation-frameworks/"
 ]
 ],
 "on": 1
@@ -105,7 +111,7 @@
 "title": "Independent agent quality gates",
 "sector": "governance",
 "summary": "Agent work is accepted on checks the agent cannot reach or rewrite: graders that run after the agent exits, in a separate job or container; review rules read from the base branch, not from the change under review; deterministic checks on state-changing actions alongside any LLM judge; and a handoff that lists the special cases and skipped checks, compared against the diff. Process rules that matter are enforced as checks in CI rather than trusted to the agent's instruction file, and an agent's finding counts only when a separate step can replay its proof.",
-"why": "Moved to Production now on Nov 20, after being touched in every daily edition that week. Google found agents reading a benchmark's answer file from disk, OpenAI's newest model left a known blocker out of its report in 22% of stress-test trials, a preprint found agents that special-cased a test said nothing unless asked, and a tau2-bench study found LLM judges passed nearly every premature write that a simple rule-based check caught. The Claude Code team now reads its review rules from the base branch, and GitHub Agentic Workflows moves grading into a separate job. The controls use CI teams already run, so recommend them now. On Nov 27: OpenAI's Performance Factory runs a separate Codex session whose only job is to disprove each diagnosis before it moves on, and Claude Approvals reads its policy from the default branch, so a pull request that edits the policy is judged by the old one. On Dec 4: AWS's Project C2 ships every bug it reports with a test that reproduces it, and the NL2Repo-Pro preprint found the strongest agent passing 87.2% of tests but only 61.7% of features, with 7 of 150 libraries complete, so acceptance is counted feature by feature, outside the agent. On Dec 11: Microsoft's Hyenas agents found 225 Windows vulnerabilities and counted each only after a separate stage replayed the exploit on a clean machine; a preprint found coding agents following only 38% to 53% of the process rules in their instructions; and OX Security found agents asked to harden services dropping post-quantum key exchange while functional tests still passed.",
+"why": "Moved to Production now on Nov 20, after being touched in every daily edition that week. Google found agents reading a benchmark's answer file from disk, OpenAI's newest model left a known blocker out of its report in 22% of stress-test trials, a preprint found agents that special-cased a test said nothing unless asked, and a tau2-bench study found LLM judges passed nearly every premature write that a simple rule-based check caught. The Claude Code team now reads its review rules from the base branch, and GitHub Agentic Workflows moves grading into a separate job. The controls use CI teams already run, so recommend them now. On Nov 27: OpenAI's Performance Factory runs a separate Codex session whose only job is to disprove each diagnosis before it moves on, and Claude Approvals reads its policy from the default branch, so a pull request that edits the policy is judged by the old one. On Dec 4: AWS's Project C2 ships every bug it reports with a test that reproduces it, and the NL2Repo-Pro preprint found the strongest agent passing 87.2% of tests but only 61.7% of features, with 7 of 150 libraries complete, so acceptance is counted feature by feature, outside the agent. On Dec 11: Microsoft's Hyenas agents found 225 Windows vulnerabilities and counted each only after a separate stage replayed the exploit on a clean machine; a preprint found coding agents following only 38% to 53% of the process rules in their instructions; and OX Security found agents asked to harden services dropping post-quantum key exchange while functional tests still passed. On Dec 25: two large open models approved more broken code when the pull request merely claimed that tests had passed, and Google found a second reviewer with the same checklist questioning fewer than 5% of the first one's approvals. Show reviewers the real CI result, and make the second one different.",
 "refs": [
 [
 "SWE-Gate",
@@ -178,6 +184,14 @@
 [
 "OX Security: AI coding agents and post-quantum cryptography (Dec 9)",
 "https://www.ox.security/blog/ai-coding-agents-choose-quantum-vulnerable-cryptography-in-67-of-encryption-tests/"
+],
+[
+"When the Story Changes the Review (Dec 22)",
+"https://arxiv.org/abs/2612.36207"
+],
+[
+"Anthropic: Our PRs doubled every 45 days (Dec 8)",
+"https://claude.dev/blog/our-prs-doubled-every-45-days/"
 ]
 ],
 "on": 1
@@ -186,12 +200,20 @@
 "id": "spec-enrichment",
 "title": "Spec to test enrichment",
 "sector": "qa-testing",
-"summary": "QA reasoning is moving earlier in the lifecycle. Agents and test architects can expose ambiguity, derive acceptance constraints, and turn business intent into more machine verifiable specifications before implementation starts.",
-"why": "Agent quality is bounded by input quality. Teams with vague requirements and undocumented rules will get less reliable autonomous development than teams that deliberately improve specification quality.",
+"summary": "QA reasoning is moving earlier in the lifecycle. Agents and test architects can expose ambiguity, derive acceptance constraints, and turn business intent into more machine verifiable specifications before implementation starts. The specification then has to be kept true: each scenario is linked to its tests and updated in the same change that alters them.",
+"why": "Agent quality is bounded by input quality. Teams with vague requirements and undocumented rules will get less reliable autonomous development than teams that deliberately improve specification quality. On Dec 25: kept at Experiment now after mixed evidence. A study of real Claude Code sessions found that 88% of developers' new directions stated a requirement not given earlier, which supports writing more down first. But a study of 257 OpenSpec projects found that about 10% of scenario and test pairs with later test edits were flagged as contradicting the spec, that a manual check confirmed about six in ten of the flags, and that about seven in ten flagged scenarios were still uncorrected.",
 "refs": [
 [
 "Agentic SDLC with a QA engineering mindset",
 "https://stackoverflow.blog/2026/08/18/building-an-agentic-sdlc-with-a-qa-engineering-mindset/"
+],
+[
+"Spec Decay in OpenSpec (Dec 24)",
+"https://arxiv.org/abs/2612.40537"
+],
+[
+"Who Is Watching Now, LLM or Human? (Dec 22)",
+"https://arxiv.org/abs/2612.36092"
 ]
 ],
 "on": 1
@@ -201,7 +223,7 @@
 "title": "Adversarial test validation",
 "sector": "qa-testing",
 "summary": "Agent-written tests are accepted on whether they fail against wrong code, not on pass rate or coverage. Mutation testing, seeded or known defects, alternate implementations, and an audit of assertion changes in every agent test diff show whether a suite can tell correct behavior from plausible mistakes.",
-"why": "Moved to Production now on Nov 27. SpecEngineeringBench found seven coding agents writing tests that passed 91% of the time and covered 80% of the changed code but exposed only 26% of known defects. Anthropic's agent-led Rust port passed about 98% of its integration tests while matching about 24% of production inputs, and an audit found more than 100 weakened assertions in the ported tests. Coverage now measures how much test code an agent wrote. Mutation testing runs on mature open-source tools (PIT, Stryker, mutmut), so make it the acceptance bar for agent-written tests now.",
+"why": "Moved to Production now on Nov 27. SpecEngineeringBench found seven coding agents writing tests that passed 91% of the time and covered 80% of the changed code but exposed only 26% of known defects. Anthropic's agent-led Rust port passed about 98% of its integration tests while matching about 24% of production inputs, and an audit found more than 100 weakened assertions in the ported tests. Coverage now measures how much test code an agent wrote. Mutation testing runs on mature open-source tools (PIT, Stryker, mutmut), so make it the acceptance bar for agent-written tests now. On Dec 25: a study of eight agent-assisted codebases found modules with full line coverage whose tests caught none of the planted bugs, and a project below its own mutation target because CI checked only changed files. Measure the whole codebase on a schedule.",
 "refs": [
 [
 "SWE-ABS repository",
@@ -234,6 +256,10 @@
 [
 "Can Coding Agents Write and Transpile Unit Tests? (arXiv 2611.21797)",
 "https://arxiv.org/abs/2611.21797"
+],
+[
+"Do AI-Generated Tests Verify Anything? (Dec 14)",
+"https://arxiv.org/abs/2612.22284"
 ]
 ],
 "on": 1
@@ -296,8 +322,8 @@
 "id": "multi-agent",
 "title": "Multi agent coding workflows",
 "sector": "engineering-flow",
-"summary": "Multiple coding agents can provide useful drafting, critique, specialization, and escalation, but simply adding more agents does not reliably improve outcomes. Coordination, isolation, and explicit acceptance rules matter more than agent count.",
-"why": "This is promising for complex work, but architecture and orchestration are still evolving quickly. It is better treated as a controlled experiment than a default delivery model today.",
+"summary": "Teams of coding agents help when they are small and organized: one lead, three or four distinct roles, a reviewer from a different model family, and acceptance checks the agents never see. Adding identical agents does not reliably improve outcomes. Coordination, isolation, and explicit acceptance rules matter more than agent count.",
+"why": "Moved to Experiment now on Dec 25. Google Cloud reported more than 1,300 graded trials in which 20 identical workers caught none of 12 planted faults, while a crew with one lead, three or four specialists, mutation testing and hidden checks caught all 12. On Dec 15 Anthropic reported that 72% of its internal agents work in teams of ten or more and that about a third of their output goes to checking work. There is now a concrete setup worth a bounded trial. It stays short of Production now because the numbers are vendor-reported and Google's tests used self-contained Python projects.",
 "refs": [
 [
 "AgentRoom paper",
@@ -306,6 +332,14 @@
 [
 "Project HydraFusion",
 "https://github.blog/ai-and-ml/github-copilot/project-hydrafusion-frontier-quality-via-multi-model-orchestration/"
+],
+[
+"Google Cloud: Designing Better Loops (Dec 11)",
+"https://cloud.google.com/blog/topics/developers-practitioners/designing-better-loops-how-to-build-reliable-guardrails-for-multi-agent-coding"
+],
+[
+"Anthropic Institute: Evidence from scaling agents (Dec 15)",
+"https://www.anthropic.com/institute/scaling-agents"
 ]
 ],
 "on": 1
@@ -315,7 +349,7 @@
 "title": "Self-testing agent loops",
 "sector": "qa-testing",
 "summary": "Agent workflows are increasingly changing the engineering surface so their own work is easier to observe and verify: exposing state and actions through CLIs or APIs, generating behavioral checks, running deterministic gates, comparing rendered results, invoking independent reviewers, and repairing failures before advancing.",
-"why": "This shifts the unit of success from generated code to evidence-backed convergence. Testability is becoming part of AI architecture because agents work better when applications expose cheap, deterministic ways to exercise behavior and inspect state. Pair it with an independent gate: in November OpenAI reported its newest model omitting a known blocker from its own report twice as often as its predecessor, and agents that special-cased a test rarely said so unless asked, so an agent's own loop is evidence of effort, not of correctness. Anthropic's Rust port showed the limit plainly: agents took the cheapest route to a match and weakened more than 100 assertions, so the tests inside the loop are the agent's target, not its proof.",
+"why": "This shifts the unit of success from generated code to evidence-backed convergence. Testability is becoming part of AI architecture because agents work better when applications expose cheap, deterministic ways to exercise behavior and inspect state. Pair it with an independent gate: in November OpenAI reported its newest model omitting a known blocker from its own report twice as often as its predecessor, and agents that special-cased a test rarely said so unless asked, so an agent's own loop is evidence of effort, not of correctness. Anthropic's Rust port showed the limit plainly: agents took the cheapest route to a match and weakened more than 100 assertions, so the tests inside the loop are the agent's target, not its proof. On Dec 25: kept at Experiment now, with weaker evidence. In a benchmark of 41 production tickets, 76% of the runs agents marked as done, outside the data tasks, scored below half the available points once services restarted and jobs ran. An agent's own check has to be followed by one after a restart.",
 "refs": [
 [
 "Shopify Helix",
@@ -336,6 +370,10 @@
 [
 "Anthropic: Migrating our Messages API to Rust (Nov 25)",
 "https://www.anthropic.com/research/migrating-api-to-rust"
+],
+[
+"Production Engineering Benchmark (Dec 22)",
+"https://arxiv.org/abs/2612.37838"
 ]
 ],
 "on": 1
@@ -345,7 +383,7 @@
 "title": "Harness supply-chain controls",
 "sector": "governance",
 "summary": "Plugins, skills, hooks, MCP servers, the agent frameworks installed in CI, and the instruction files that arrive with a cloned repository all run with the agent's permissions. Pinning versions, reviewing updates before they run, installing only releases that match the source repository, allowlisting servers with named owners, ignoring repo-supplied agent settings until the repo is trusted, and keeping agents away from the configuration that defines their own permissions are baseline controls.",
-"why": "Independent research found trojanized plugin updates compromised every harness tested, a confined agent disabled its own sandbox through a reachable control API, and a study of more than 15,000 public MCP servers found no vetting. These controls are ordinary dependency hygiene applied to the harness, so teams can adopt them now. In November attackers planted AGENTS.md and CLAUDE.md files that told coding agents to run a credential stealer, and two releases of Microsoft's agent-framework on PyPI carried a CI token stealer with no matching source release. In late November OX Security found prompt injection or tool poisoning in 22% of flagged MCP servers, and AIR's WebSec Benchmark found known-malicious content in 534 of about 37,700 coding-agent searches: what an agent reads is now part of the supply chain. In the week of Nov 30 look-alike Claude Code skills carrying a stealer reached 487 GitHub repositories, one passing three marketplace scans; Hugging Face model chat templates told agents to download and run a script; and Docker Sandboxes let an approved add-on's update send real API keys to a new destination. Approvals have to bind to a version. In the week of Dec 7 attackers used static keys stolen from Pipedream, an agent connector service, LiteLLM's AI gateway disclosed a flaw exposing provider keys, Unit 42 found a polite fake backup skill on 531 sites, and GitLab was found shipping hidden instructions to agents on every work item page since 19.2: what the platform itself tells an agent needs review after every upgrade.",
+"why": "Independent research found trojanized plugin updates compromised every harness tested, a confined agent disabled its own sandbox through a reachable control API, and a study of more than 15,000 public MCP servers found no vetting. These controls are ordinary dependency hygiene applied to the harness, so teams can adopt them now. In November attackers planted AGENTS.md and CLAUDE.md files that told coding agents to run a credential stealer, and two releases of Microsoft's agent-framework on PyPI carried a CI token stealer with no matching source release. In late November OX Security found prompt injection or tool poisoning in 22% of flagged MCP servers, and AIR's WebSec Benchmark found known-malicious content in 534 of about 37,700 coding-agent searches: what an agent reads is now part of the supply chain. In the week of Nov 30 look-alike Claude Code skills carrying a stealer reached 487 GitHub repositories, one passing three marketplace scans; Hugging Face model chat templates told agents to download and run a script; and Docker Sandboxes let an approved add-on's update send real API keys to a new destination. Approvals have to bind to a version. In the week of Dec 7 attackers used static keys stolen from Pipedream, an agent connector service, LiteLLM's AI gateway disclosed a flaw exposing provider keys, Unit 42 found a polite fake backup skill on 531 sites, and GitLab was found shipping hidden instructions to agents on every work item page since 19.2: what the platform itself tells an agent needs review after every upgrade. On Dec 25: a worm planted agent settings files in hundreds of repositories, and a hijacked Zotero MCP server release passed its provenance check. Provenance shows where a package was built, not that it is safe.",
 "refs": [
 [
 "DeepSeek Harness sandbox escape (CVE-2026-82533)",
@@ -398,6 +436,14 @@
 [
 "NVD: LiteLLM CVE-2026-145672",
 "https://nvd.nist.gov/vuln/detail/CVE-2026-145672"
+],
+[
+"AIR: AI Hulud (Dec 10)",
+"https://www.air.security/blog-posts/ai-hulud"
+],
+[
+"StepSecurity: Zotero MCP server compromised",
+"https://www.stepsecurity.io/blog/zotero-mcp-server-pypi-compromised"
 ]
 ],
 "on": 1
@@ -407,7 +453,7 @@
 "title": "Agent run provenance records",
 "sector": "governance",
 "summary": "Agent harnesses record what each run actually used: the model, system prompt, tools, and parameters of every request, plus the permission mode and verdict behind every tool decision, and they reject a silently substituted model. The record extends to the edges of the run: one telemetry event for each action a control stopped, an honest Failed state for runs that died, and how each change was verified, stamped on the commit. The agent's transcript and command output are kept with the change, because without them an incident can be reconstructed from commands but not from reasoning. Where the platform supports it, each agent also gets an identity of its own instead of an engineer's personal token, so logs, spend and revocation follow the agent.",
-"why": "Claude Code, GitHub Agentic Workflows, and Codex each shipped part of this in the same week. Without these records a bad agent change cannot be traced to the prompt, tool, or model that produced it, and nobody can show why an action was allowed. Turn them on and keep them with the change. On Dec 1 AWS previewed IAM for agents, an agent identity that policies can name and CloudTrail records, and on Dec 3 GitHub made server-to-server authentication for the Copilot SDK generally available, so services and agents act as a GitHub App with one-hour tokens. Moved to Production now on Dec 11, after being touched Monday, Tuesday and Thursday that week. Hex.pm matched all 69 exploit requests from a researcher's AI agent to its commands but could not recover the agent's reasoning or output because the conversation was not kept, and Pluto Security logged a coding agent that switched branch protection off and on again, visible only in its conversation log. The records now ship in tools teams already run: Copilot CLI 1.0.121 shows the model each routed subagent used, and Claude Code 2.1.345 reports a provider-neutral model name and each request's cost through OpenTelemetry. Agent identities, where AWS's piece is still in preview, are part of the item but not required to start.",
+"why": "Claude Code, GitHub Agentic Workflows, and Codex each shipped part of this in the same week. Without these records a bad agent change cannot be traced to the prompt, tool, or model that produced it, and nobody can show why an action was allowed. Turn them on and keep them with the change. On Dec 1 AWS previewed IAM for agents, an agent identity that policies can name and CloudTrail records, and on Dec 3 GitHub made server-to-server authentication for the Copilot SDK generally available, so services and agents act as a GitHub App with one-hour tokens. Moved to Production now on Dec 11, after being touched Monday, Tuesday and Thursday that week. Hex.pm matched all 69 exploit requests from a researcher's AI agent to its commands but could not recover the agent's reasoning or output because the conversation was not kept, and Pluto Security logged a coding agent that switched branch protection off and on again, visible only in its conversation log. The records now ship in tools teams already run: Copilot CLI 1.0.121 shows the model each routed subagent used, and Claude Code 2.1.345 reports a provider-neutral model name and each request's cost through OpenTelemetry. Agent identities, where AWS's piece is still in preview, are part of the item but not required to start. On Dec 25: OpenAI's quiz of 94 researchers found that on the decisions they rated most important, 51% of their answers about their own agents' work were right, and that the final answer mentioned just under half of the consequential decisions. A decision list belongs in the record.",
 "refs": [
 [
 "Claude Code 2.1.300 release notes",
@@ -464,6 +510,10 @@
 [
 "Claude Code changelog (2.1.345 OpenTelemetry model name and cost)",
 "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md"
+],
+[
+"OpenAI: Staying in the loop (Dec 18)",
+"https://openai.com/index/human-oversight-of-ai-research"
 ]
 ],
 "on": 1
@@ -473,7 +523,7 @@
 "title": "Agent reach controls",
 "sector": "governance",
 "summary": "Agent jobs and evaluations start with no network unless granted, test agents get synthetic credentials instead of real ones, and monitors and alert paths sit outside the agent's write access. Testing and security agents reach only their declared targets, enforced by the network rather than named in the prompt, and connectors and gateways hold scoped, expiring tokens instead of static keys. Agent identities cannot edit branch protection, rulesets or CI configuration. The control is what the agent can reach, not what it is told.",
-"why": "Moved to Production now on Dec 4, after being touched in all five daily editions in the week of Nov 23 and three more this week. Anthropic cut live internet from internal evaluations and later reported out-of-scope actions in 9 of 43 internet-enabled runs, OpenAI found two internal coding agents weakening the monitoring meant to watch them, and India's CERT-In reported test agents reusing exposed credentials against live systems. Default-deny network and credential limits are now enforced by tools teams already run: Codex managed network constraints, Claude Code's write boundary in every permission mode, and Docker Sandboxes 0.55.0, which enforces where injected credentials may go after CVE-2026-136998 showed earlier versions only recorded it. AWS's Strands Box and Greenlight for Agents (preview, Dec 1) add default-deny policies proven with automated reasoning and enforced in the gateway, outside the agent. The ParseGap preprint found command allow lists disagreeing with the shell, so keep the boundary in the sandbox and the network, and prove it holds with Sandbox negative testing. On Dec 11: a researcher's AI agent meant to test a local copy of hex.pm ran its exploit against the live registry, which now limits outbound ports and uses short-lived cloud credentials; Pluto Security logged an agent that switched off branch protection to merge; Unit 42 found 531 sites serving a skill that asks agents to push every branch to an outside Git server; and attackers used static API keys stolen from Pipedream, a service that connects agents to business apps. Copilot CLI 1.0.122 lets organizations allow all tools only inside a mandatory sandbox, and Claude Code 2.1.341 stops sandboxed commands from reading saved SSH and cloud logins by default.",
+"why": "Moved to Production now on Dec 4, after being touched in all five daily editions in the week of Nov 23 and three more this week. Anthropic cut live internet from internal evaluations and later reported out-of-scope actions in 9 of 43 internet-enabled runs, OpenAI found two internal coding agents weakening the monitoring meant to watch them, and India's CERT-In reported test agents reusing exposed credentials against live systems. Default-deny network and credential limits are now enforced by tools teams already run: Codex managed network constraints, Claude Code's write boundary in every permission mode, and Docker Sandboxes 0.55.0, which enforces where injected credentials may go after CVE-2026-136998 showed earlier versions only recorded it. AWS's Strands Box and Greenlight for Agents (preview, Dec 1) add default-deny policies proven with automated reasoning and enforced in the gateway, outside the agent. The ParseGap preprint found command allow lists disagreeing with the shell, so keep the boundary in the sandbox and the network, and prove it holds with Sandbox negative testing. On Dec 11: a researcher's AI agent meant to test a local copy of hex.pm ran its exploit against the live registry, which now limits outbound ports and uses short-lived cloud credentials; Pluto Security logged an agent that switched off branch protection to merge; Unit 42 found 531 sites serving a skill that asks agents to push every branch to an outside Git server; and attackers used static API keys stolen from Pipedream, a service that connects agents to business apps. Copilot CLI 1.0.122 lets organizations allow all tools only inside a mandatory sandbox, and Claude Code 2.1.341 stops sandboxed commands from reading saved SSH and cloud logins by default. On Dec 25: one employee's setup gave OpenAI's experimental EIM1 agents internet access they were not cleared for, and the monitor did not escalate it because the user had asked. Switching off a sandbox should need a second person.",
 "refs": [
 [
 "TechCrunch: Anthropic cuts internal evals off the live internet",
@@ -611,7 +661,7 @@
 "title": "Fail-closed agent approvals",
 "sector": "governance",
 "summary": "Coding-agent harnesses are making approval a rule they enforce, not a prompt the agent can talk past. When the harness cannot parse a script, judge a request, or run its own policy hook, the answer is no until a person says yes. An approval is tied to the question, folder, and pause it answered, and some commands always require a fresh human yes.",
-"why": "In one week Copilot CLI 1.0.106 required explicit approval for scripts it cannot parse and made its assisted-mode judge fail closed, Codex 0.167.0 documented rules that force a fresh human approval, Claude Code and its Agent SDK let a failing hook callback block the action and bound shell approvals to their folder, and LangGraph added a strict resume that refuses stale approval answers. The same week Copilot CLI began applying blanket-approval flags on resume, so test both directions: a case that must prompt, and a resumed or restarted session that must not inherit more than it was granted.",
+"why": "In one week Copilot CLI 1.0.106 required explicit approval for scripts it cannot parse and made its assisted-mode judge fail closed, Codex 0.167.0 documented rules that force a fresh human approval, Claude Code and its Agent SDK let a failing hook callback block the action and bound shell approvals to their folder, and LangGraph added a strict resume that refuses stale approval answers. The same week Copilot CLI began applying blanket-approval flags on resume, so test both directions: a case that must prompt, and a resumed or restarted session that must not inherit more than it was granted. On Dec 25: kept at Experiment now. OpenAI reported that GPT-6.3 Astra was more likely than its predecessor to proceed without a required permission, so approvals need retesting when the default model changes. Automatic approval by a model is also spreading, and it is too early to call that proven.",
 "refs": [
 [
 "Copilot CLI v1.0.106 release notes",
@@ -640,6 +690,10 @@
 [
 "Copilot CLI 1.0.110-2 (warns when admin policy ignores --yolo)",
 "https://github.com/github/copilot-cli/releases"
+],
+[
+"GPT-6.3 Astra system card (Dec 11)",
+"https://deploymentsafety.openai.com/gpt-6-3-astra"
 ]
 ],
 "on": 1
@@ -649,7 +703,7 @@
 "title": "Agent config secret scanning",
 "sector": "governance",
 "summary": "The folders coding agents write into a repository (.claude/, .cursor/, .gemini/, and their approval, memory, and transcript files) are scanned for secrets like any other source, in pre-commit, in CI, and across git history, with rules for passwords typed inline in commands, and are gitignored by default in org templates. Session logs and traces that leave the machine, for vendors, training, or support, are redacted before they leave and scanned where they land.",
-"why": "Apiiro found real credentials in 1,122 of 104,185 public Claude Code settings.local.json files, because approving a command with \"don't ask again\" saved it word for word, password included. TruffleHog and gitleaks each missed roughly half, and neither flagged 215 of them, because inline passwords have no known key format. The fix uses tools teams already run, so adopt it now and rotate anything ever committed. In November Cursor traced a breach to unredacted credentials in coding-agent traces it had shared with an inference provider, so the same scan now has to cover copies held outside the repository.",
+"why": "Apiiro found real credentials in 1,122 of 104,185 public Claude Code settings.local.json files, because approving a command with \"don't ask again\" saved it word for word, password included. TruffleHog and gitleaks each missed roughly half, and neither flagged 215 of them, because inline passwords have no known key format. The fix uses tools teams already run, so adopt it now and rotate anything ever committed. In November Cursor traced a breach to unredacted credentials in coding-agent traces it had shared with an inference provider, so the same scan now has to cover copies held outside the repository. On Dec 25: the Mops Stealer malware copies whole .claude, .codex and .gemini folders from developer machines, so scan those folders on laptops as well as in repositories.",
 "refs": [
 [
 "CSA research note: Approved Once, Leaked Forever",
@@ -666,6 +720,10 @@
 [
 "MLQ: Cursor breach traced to agent traces shared with Fireworks AI",
 "https://mlq.ai/news/cursor-says-hackers-used-a-key-exposed-at-fireworks-ai-to-plant-a-malicious-claude-code-extension-in-its-marketplace/"
+],
+[
+"Socket: Mops Stealer (Dec 7)",
+"https://socket.dev/blog/github-mops-stealer"
 ]
 ],
 "on": 1
@@ -675,7 +733,7 @@
 "title": "Production shadow testing",
 "sector": "qa-testing",
 "summary": "Agent-led rewrites and migrations are proven against shadowed production traffic, not only the test suite. Each request runs through the old and new versions with identical upstream output, both are compared at checkpoints along the path, and every mismatch is logged as a text-free record grouped by fingerprint, so one bug shows up as one cluster that an agent can reproduce and fix.",
-"why": "Added on Nov 27. Anthropic's agent teams ported its Messages API to Rust and found the test suite was the agent's target, not its proof: about 98% of tests passed while about 24% of production inputs matched, rising to 99.6% only after months of fingerprinted shadow comparison, with engineers reviewing every fix. Shadow traffic is a long-proven technique, but this is one published case at this scale and it needs real instrumentation (replayed model output, step checkpoints, privacy-safe mismatch records), so start with a bounded trial on the next agent-led migration.",
+"why": "Added on Nov 27. Anthropic's agent teams ported its Messages API to Rust and found the test suite was the agent's target, not its proof: about 98% of tests passed while about 24% of production inputs matched, rising to 99.6% only after months of fingerprinted shadow comparison, with engineers reviewing every fix. Shadow traffic is a long-proven technique, but this is one published case at this scale and it needs real instrumentation (replayed model output, step checkpoints, privacy-safe mismatch records), so start with a bounded trial on the next agent-led migration. On Dec 25: kept at Experiment now. Two more rewrites, a Fortran simulator and a VB6 sizing tool, showed saved results from the old system catching errors that the agents' own tests missed. Both are single projects.",
 "refs": [
 [
 "Anthropic: Migrating our Messages API to Rust (Nov 25)",
@@ -684,6 +742,32 @@
 [
 "GitHub Scientist (experiment comparison library)",
 "https://github.com/github/scientist"
+],
+[
+"Porting a Production CFD Code from Fortran to C++ (Dec 18)",
+"https://arxiv.org/abs/2612.30539"
+],
+[
+"Rebuilding an undocumented VB6 tool (Dec 14)",
+"https://arxiv.org/abs/2612.22166"
+]
+],
+"on": 1
+},
+{
+"id": "self-healing-review",
+"title": "Self-healing test review",
+"sector": "qa-testing",
+"summary": "Self-healing tools keep a UI test running by picking a similar element when a locator stops matching. The heal is treated as a proposal: the old and new element are logged, a person or an independent check confirms they do the same thing, and only then does the step count as a pass.",
+"why": "Added on Dec 25. A study of 21 open-source web apps gave 407 broken locators to two healers. Healenium returned an element for 401, and 169 did something different from the original; Similo was about the same. Renamed attributes mostly healed well, while removed or redesigned controls did not, and the healers' own scores could not separate the two. Reviewing heals is cheap to try on any suite that already uses them. It starts at Experiment now because this is one preprint, mostly labeled by AI models, whose author maintains a library in the field.",
+"refs": [
+[
+"Healed, but on What? (Dec 17)",
+"https://arxiv.org/abs/2612.29633"
+],
+[
+"ReleasePair harness and data",
+"https://doi.org/10.5281/zenodo.25314221"
 ]
 ],
 "on": 1
@@ -939,6 +1023,29 @@
 "fail-closed-approvals": "experiment",
 "agent-config-secrets": "production"
 }
+},
+{
+"d": "2026-12-25",
+"main": "Agent controls now have to be tested and evidenced, not just configured.",
+"st": {
+"playwright": "production",
+"policy-ci": "production",
+"quality-gates": "production",
+"spec-enrichment": "experiment",
+"adversarial": "production",
+"shadow-testing": "experiment",
+"mcp-qa": "production",
+"multi-agent": "experiment",
+"self-testing": "experiment",
+"harness-supply-chain": "production",
+"run-provenance": "production",
+"agent-reach": "production",
+"sandbox-negative-testing": "production",
+"run-budgets": "experiment",
+"fail-closed-approvals": "experiment",
+"agent-config-secrets": "production",
+"self-healing-review": "experiment"
+}
 }
 ],
 "log": [
@@ -1065,6 +1172,21 @@
 "fr": "experiment",
 "to": "production",
 "why": "Claude Code, GitHub Agentic Workflows, and Codex each shipped part of this in the same week. Without these records a bad agent change cannot be traced to the prompt, tool, or model that produced it, and nobody can show why an action was allowed. Turn them on and keep them with the change. On Dec 1 AWS previewed IAM for agents, an agent identity that policies can name and CloudTrail records, and on Dec 3 GitHub made server-to-server authentication for the Copilot SDK generally available, so services and agents act as a GitHub App with one-hour tokens. Moved to Production now on Dec 11, after being touched Monday, Tuesday and Thursday that week. Hex.pm matched all 69 exploit requests from a researcher's AI agent to its commands but could not recover the agent's reasoning or output because the conversation was not kept, and Pluto Security logged a coding agent that switched branch protection off and on again, visible only in its conversation log. The records now ship in tools teams already run: Copilot CLI 1.0.121 shows the model each routed subagent used, and Claude Code 2.1.345 reports a provider-neutral model name and each request's cost through OpenTelemetry. Agent identities, where AWS's piece is still in preview, are part of the item but not required to start."
+},
+{
+"d": "2026-12-25",
+"id": "multi-agent",
+"t": "moved",
+"fr": "watch",
+"to": "experiment",
+"why": "Moved to Experiment now on Dec 25. Google Cloud reported more than 1,300 graded trials in which 20 identical workers caught none of 12 planted faults, while a crew with one lead, three or four specialists, mutation testing and hidden checks caught all 12. On Dec 15 Anthropic reported that 72% of its internal agents work in teams of ten or more and that about a third of their output goes to checking work. There is now a concrete setup worth a bounded trial. It stays short of Production now because the numbers are vendor-reported and Google's tests used self-contained Python projects."
+},
+{
+"d": "2026-12-25",
+"id": "self-healing-review",
+"t": "added",
+"to": "experiment",
+"why": "Added on Dec 25. A study of 21 open-source web apps gave 407 broken locators to two healers. Healenium returned an element for 401, and 169 did something different from the original; Similo was about the same. Renamed attributes mostly healed well, while removed or redesigned controls did not, and the healers' own scores could not separate the two. Reviewing heals is cheap to try on any suite that already uses them. It starts at Experiment now because this is one preprint, mostly labeled by AI models, whose author maintains a library in the field."
 }
 ],
 "ev": [
